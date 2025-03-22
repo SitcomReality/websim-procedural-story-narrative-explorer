@@ -1,4 +1,4 @@
-import { storyCoreInstance } from "storyCore.js";
+import { storyCoreInstance } from "./storyCore.js";
 import { CONFIG } from "../config.js";
 
 export class TimelineManager {
