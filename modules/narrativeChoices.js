@@ -1,5 +1,5 @@
-import { storyCoreInstance } from "storyCore.js";
-import { saveStory } from "storyStorage.js";
+import { storyCoreInstance } from "./storyCore.js";
+import { saveStory } from "./storyStorage.js";
 import { timelineManagerInstance } from "./timelineManager.js";
 
 export class NarrativeChoices {
