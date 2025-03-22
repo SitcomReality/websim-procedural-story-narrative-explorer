@@ -2,14 +2,21 @@ import { storyCoreInstance } from "storyCore";
 
 const STORAGE_KEY = "procedural_story_data";
 
-export function createNewStory() {
+export function createNewStory(settings = {}) {
   localStorage.removeItem(STORAGE_KEY);
-  storyCoreInstance.title = "New Story";
+  storyCoreInstance.title = settings.title || "New Story";
   storyCoreInstance.pages = [];
   storyCoreInstance.events = [];
   storyCoreInstance.locations = [];
   storyCoreInstance.characters = [];
-  console.log("New story created.");
+  storyCoreInstance.relationships = [];
+  
+  // Apply settings if provided
+  if (settings.genre) storyCoreInstance.settings.genre = settings.genre;
+  if (settings.setting) storyCoreInstance.settings.setting = settings.setting;
+  if (settings.mood) storyCoreInstance.settings.mood = settings.mood;
+  
+  console.log("New story created with settings:", storyCoreInstance.settings);
   saveStory();
 }
 
@@ -22,6 +29,8 @@ export function loadStory() {
     storyCoreInstance.events = parsed.events || [];
     storyCoreInstance.locations = parsed.locations || [];
     storyCoreInstance.characters = parsed.characters || [];
+    storyCoreInstance.settings = parsed.settings || {};
+    storyCoreInstance.relationships = parsed.relationships || [];
     console.log("Story loaded:", storyCoreInstance);
   } else {
     alert("No saved story found. Starting a new story.");
@@ -35,11 +44,12 @@ export function saveStory() {
     pages: storyCoreInstance.pages,
     events: storyCoreInstance.events,
     locations: storyCoreInstance.locations,
-    characters: storyCoreInstance.characters
+    characters: storyCoreInstance.characters,
+    settings: storyCoreInstance.settings,
+    relationships: storyCoreInstance.relationships
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   console.log("Story saved.");
 }
 
 window.addEventListener("beforeunload", saveStory);
-

@@ -1,6 +1,7 @@
 import { initSplash } from "uiSplash";
 import { initStoryView } from "uiStoryView";
 import { createNewStory, loadStory } from "storyStorage";
+import { storyCoreInstance } from "storyCore";
 
 const splashScreen = document.getElementById("splash-screen");
 const appContainer = document.getElementById("app-container");
@@ -8,8 +9,8 @@ const backToSplashBtn = document.getElementById("back-to-splash");
 
 // Initialize the splash screen with callbacks for actions.
 initSplash(splashScreen, {
-  onNewStory: () => {
-    createNewStory();
+  onNewStory: (settings) => {
+    createNewStory(settings);
     showApp();
   },
   onLoadStory: () => {
@@ -21,6 +22,8 @@ initSplash(splashScreen, {
 function showApp() {
   splashScreen.classList.add("hidden");
   appContainer.classList.remove("hidden");
+  // Update the title in the header
+  document.querySelector("header h1").textContent = storyCoreInstance.title;
   initStoryView();
 }
 
@@ -30,4 +33,3 @@ backToSplashBtn.addEventListener("click", () => {
     splashScreen.classList.remove("hidden");
   }
 });
-

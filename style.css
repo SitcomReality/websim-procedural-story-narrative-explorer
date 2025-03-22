@@ -87,3 +87,79 @@ button:hover {
   line-height: 1.5;
 }
 
+/* Story Elements UI */
+#elements-list h3 {
+  margin-top: 15px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 3px;
+}
+
+#elements-list ul {
+  list-style-type: none;
+  padding-left: 10px;
+}
+
+#elements-list li {
+  cursor: pointer;
+  padding: 5px 0;
+  transition: color 0.2s;
+}
+
+#elements-list li:hover {
+  color: #007BFF;
+}
+
+.element-details {
+  margin-top: 10px;
+  padding: 10px;
+  background: #f9f9f9;
+  border-radius: 4px;
+  border: 1px solid #eee;
+}
+
+.relationship-item {
+  margin: 5px 0;
+  padding: 3px 6px;
+  background: #e9e9e9;
+  border-radius: 3px;
+}
+
+/* Story Settings Form */
+.story-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 500px;
+  margin: 20px auto;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group label {
+  font-weight: bold;
+}
+
+.form-group select,
+.form-group input {
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+.settings-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+#loading-indicator {
+  margin-top: 10px;
+  text-align: center;
+  color: #007BFF;
+}

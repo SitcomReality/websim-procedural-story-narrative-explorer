@@ -4,7 +4,17 @@ export const CONFIG = {
     genre: "fantasy",
     setting: "medieval",
     mood: "mysterious"
-  }
-  // Additional configuration options can be added here.
+  },
+  genres: [
+    "fantasy", "sci-fi", "mystery", "horror", 
+    "romance", "historical", "adventure"
+  ],
+  settings: [
+    "medieval", "futuristic", "contemporary", "ancient", 
+    "post-apocalyptic", "steampunk", "cyberpunk"
+  ],
+  moods: [
+    "mysterious", "upbeat", "dark", "whimsical", 
+    "tense", "melancholic", "hopeful"
+  ]
 };
-
