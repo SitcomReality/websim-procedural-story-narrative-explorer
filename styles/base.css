@@ -148,11 +148,26 @@ body.dark-mode .sun-icon {
 /* Main layout */
 main {
   display: flex;
+  flex-direction: column;
   width: 100%;
   height: calc(100vh - 70px);
   background-color: var(--color-bg-secondary);
   box-shadow: 0 0 20px var(--color-shadow);
   transition: background-color var(--transition-speed) ease;
+}
+
+.content-area {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.timeline-container-wrapper {
+  width: 100%;
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-panel-bg);
+  height: 200px;
+  overflow-y: auto;
 }
 
 /* Responsive adjustments */

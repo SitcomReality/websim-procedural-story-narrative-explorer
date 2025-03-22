@@ -6,53 +6,33 @@ import { narrativeChoicesInstance } from "./narrativeChoices.js";
 export function initStoryView() {
   const storyView = document.getElementById("story-view");
   const elementsList = document.getElementById("elements-list");
+  const timelineContainer = document.getElementById("timeline-container");
 
   // Clear previous content
   storyView.innerHTML = "";
   elementsList.innerHTML = "";
 
-  // Container for story pages and controls
-  const pageContainer = document.createElement("div");
-  pageContainer.id = "page-container";
-
-  // Container to hold the narrative pages
-  const storyContent = document.createElement("div");
-  storyContent.id = "story-content";
+  // Create tabs container 
+  const tabsContainer = document.createElement("div");
+  tabsContainer.className = "tabs-container";
   
-  if (storyCoreInstance.pages.length > 0) {
-    storyCoreInstance.pages.forEach(page => {
-      const p = document.createElement("p");
-      p.textContent = page;
-      storyContent.appendChild(p);
-    });
-  } else {
-    const p = document.createElement("p");
-    p.textContent = "Your story will begin here...";
-    p.style.fontStyle = "italic";
-    p.style.color = "#777";
-    p.style.textAlign = "center";
-    p.style.marginTop = "40px";
-    storyContent.appendChild(p);
-  }
-  pageContainer.appendChild(storyContent);
+  // Tabs header
+  const tabsHeader = document.createElement("div");
+  tabsHeader.className = "tabs-header";
+  
+  // Tabs content
+  const tabsContent = document.createElement("div");
+  tabsContent.className = "tabs-content";
+  
+  tabsContainer.appendChild(tabsHeader);
+  tabsContainer.appendChild(tabsContent);
+  storyView.appendChild(tabsContainer);
 
-  // Create timeline section
-  const timelineSection = document.createElement("div");
-  timelineSection.className = "timeline-section";
-  timelineSection.innerHTML = `
-    <h3 class="timeline-title">Story Timeline</h3>
-    <div id="timeline-container"></div>
-  `;
-  pageContainer.appendChild(timelineSection);
-
-  // Initialize the timeline visualization
-  initializeTimelineView(timelineSection.querySelector("#timeline-container"));
-
-  // Create container for narrative choices
+  // Create narrative choices container
   const choicesContainer = document.createElement("div");
   choicesContainer.className = "narrative-choices";
-  pageContainer.appendChild(choicesContainer);
-
+  storyView.appendChild(choicesContainer);
+  
   // Loading indicator with spinner
   const loadingIndicator = document.createElement("div");
   loadingIndicator.id = "loading-indicator";
@@ -61,13 +41,74 @@ export function initStoryView() {
     <span>Generating next page...</span>
   `;
   loadingIndicator.style.display = "none";
-  pageContainer.appendChild(loadingIndicator);
+  storyView.appendChild(loadingIndicator);
 
-  storyView.appendChild(pageContainer);
+  // Initialize story elements panel
   updateElementsList();
   
+  // Initialize the timeline
+  initializeTimelineView(timelineContainer);
+  
+  // If we have existing pages, create tabs for them
+  if (storyCoreInstance.pages.length > 0) {
+    storyCoreInstance.pages.forEach((page, index) => {
+      createNewTab(index + 1, page, tabsHeader, tabsContent);
+    });
+    
+    // Set the last tab as active
+    activateTab(storyCoreInstance.pages.length - 1);
+  } else {
+    // Create initial empty tab
+    createNewTab(1, "Your story will begin here...", tabsHeader, tabsContent, true);
+  }
+  
   // Initialize narrative choices
-  initializeNarrativeChoices(choicesContainer, loadingIndicator, storyContent);
+  initializeNarrativeChoices(choicesContainer, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
+}
+
+function createNewTab(pageNumber, content, tabsHeader, tabsContent, isEmpty = false) {
+  // Create tab button
+  const tab = document.createElement("div");
+  tab.className = "tab";
+  tab.dataset.tabId = pageNumber - 1; // 0-based index
+  tab.textContent = `Page ${pageNumber}`;
+  tab.addEventListener("click", (e) => {
+    activateTab(parseInt(e.target.dataset.tabId));
+  });
+  
+  // Create tab content
+  const tabPane = document.createElement("div");
+  tabPane.className = "tab-pane";
+  tabPane.dataset.tabId = pageNumber - 1;
+  
+  if (isEmpty) {
+    const placeholder = document.createElement("p");
+    placeholder.textContent = content;
+    placeholder.style.fontStyle = "italic";
+    placeholder.style.color = "#777";
+    placeholder.style.textAlign = "center";
+    placeholder.style.marginTop = "40px";
+    tabPane.appendChild(placeholder);
+  } else {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = content;
+    tabPane.appendChild(paragraph);
+  }
+  
+  tabsHeader.appendChild(tab);
+  tabsContent.appendChild(tabPane);
+  
+  return { tab, tabPane };
+}
+
+function activateTab(tabIndex) {
+  // Deactivate all tabs
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  
+  // Activate the selected tab
+  document.querySelector(`.tab[data-tab-id="${tabIndex}"]`).classList.add('active');
+  document.querySelector(`.tab-pane[data-tab-id="${tabIndex}"]`).classList.add('active');
 }
 
 async function initializeTimelineView(container) {
@@ -78,7 +119,7 @@ async function initializeTimelineView(container) {
   timelineManagerInstance.renderTimeline(container);
 }
 
-async function initializeNarrativeChoices(container, loadingIndicator, storyContent) {
+async function initializeNarrativeChoices(container, loadingIndicator, tabsContainer, tabsHeader, tabsContent) {
   // Generate narrative choices
   const choices = await narrativeChoicesInstance.generateChoices();
   
@@ -87,6 +128,13 @@ async function initializeNarrativeChoices(container, loadingIndicator, storyCont
     // Show loading indicator
     loadingIndicator.style.display = "flex";
     container.style.display = "none";
+    
+    // Create a new tab for the loading content
+    const newPageNumber = storyCoreInstance.pages.length + 1;
+    const { tab, tabPane } = createNewTab(newPageNumber, "Generating content...", tabsHeader, tabsContent, true);
+    
+    // Activate the new tab
+    activateTab(newPageNumber - 1);
     
     try {
       let newPage;
@@ -102,20 +150,11 @@ async function initializeNarrativeChoices(container, loadingIndicator, storyCont
         newPage = await narrativeChoicesInstance.generatePageFromChoice(choiceIndex);
       }
       
-      // Add the new page to the story content
+      // Update the content of the new tab
+      tabPane.innerHTML = '';
       const newParagraph = document.createElement("p");
       newParagraph.textContent = newPage;
-      
-      // Add a fade-in animation
-      newParagraph.style.opacity = "0";
-      newParagraph.style.transition = "opacity 0.5s ease";
-      storyContent.appendChild(newParagraph);
-      
-      // Trigger fade-in after adding to DOM
-      setTimeout(() => {
-        newParagraph.style.opacity = "1";
-        storyContent.scrollTop = storyContent.scrollHeight;
-      }, 10);
+      tabPane.appendChild(newParagraph);
       
       // Update story elements and timeline
       updateElementsList();
@@ -129,6 +168,13 @@ async function initializeNarrativeChoices(container, loadingIndicator, storyCont
     } catch (error) {
       console.error("Error generating page:", error);
       alert("There was an error generating the next page. Please try again.");
+      
+      // Remove the tab if there was an error
+      tab.remove();
+      tabPane.remove();
+      
+      // Activate the previous tab
+      activateTab(newPageNumber - 2);
     } finally {
       loadingIndicator.style.display = "none";
       container.style.display = "flex";
