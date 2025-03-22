@@ -40,7 +40,6 @@ body {
   align-items: center;
   justify-content: flex-start;
   min-height: 100vh;
-  padding-top: 50px;
   background-color: var(--color-bg);
   color: var(--color-text);
   transition: all var(--transition-speed) ease;
