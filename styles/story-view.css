@@ -1,0 +1,53 @@
+/* Story view styling */
+#story-view {
+  flex: 3;
+  padding: 30px;
+  overflow-y: auto;
+  border-right: 1px solid var(--color-border);
+  background-color: var(--color-bg-secondary);
+  transition: all var(--transition-speed) ease;
+}
+
+#page-container {
+  max-width: 800px;
+  margin: auto;
+}
+
+#story-content {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  transition: color var(--transition-speed) ease;
+}
+
+#story-content p {
+  margin-bottom: 1.5em;
+  text-align: justify;
+}
+
+#loading-indicator {
+  margin: 20px auto;
+  text-align: center;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 500;
+  transition: color var(--transition-speed) ease;
+}
+
+.loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(58, 95, 138, 0.3);
+  border-radius: 50%;
+  border-top-color: var(--color-primary);
+  animation: spin 1s ease-in-out infinite;
+  transition: border-color var(--transition-speed) ease;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

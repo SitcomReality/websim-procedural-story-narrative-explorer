@@ -1,0 +1,19 @@
+/* Light theme variables */
+body {
+  --color-bg: #f8f7f4;
+  --color-bg-secondary: #ffffff;
+  --color-text: #333333;
+  --color-text-secondary: #555555;
+  --color-border: #e0e0e0;
+  --color-primary: #3a5f8a;
+  --color-primary-hover: #2c4a6b;
+  --color-accent: #af8f59;
+  --color-accent-hover: #8c7247;
+  --color-header-bg: #3a5f8a;
+  --color-header-text: #ffffff;
+  --color-panel-bg: #f8f5f0;
+  --color-shadow: rgba(0, 0, 0, 0.1);
+  --color-splash-gradient-start: #f5f8ff;
+  --color-splash-gradient-end: #eae8f7;
+}
+

@@ -1,0 +1,57 @@
+/* Splash screen styling */
+.splash-content {
+  text-align: center;
+  max-width: 700px;
+  padding: 40px;
+  background-color: var(--color-bg-secondary);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px var(--color-shadow);
+  transition: all var(--transition-speed) ease;
+}
+
+.splash-content h1 {
+  margin-bottom: 30px;
+  color: var(--color-primary);
+  font-size: 2.4rem;
+  font-weight: 700;
+}
+
+.splash-content p {
+  color: var(--color-text-secondary);
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+.splash-buttons {
+  margin-top: 30px;
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}
+
+#splash-screen {
+  background: linear-gradient(135deg, 
+                              var(--color-splash-gradient-start) 0%, 
+                              var(--color-splash-gradient-end) 100%);
+}
+
+/* Story Settings Form styling */
+.story-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 600px;
+  margin: 20px auto;
+  background: var(--color-bg-secondary);
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 5px 20px var(--color-shadow);
+  transition: all var(--transition-speed) ease;
+}
+
+.story-settings-form h2 {
+  text-align: center;
+  color: var(--color-primary);
+  margin-bottom: 20px;
+  font-size: 1.8rem;
+}

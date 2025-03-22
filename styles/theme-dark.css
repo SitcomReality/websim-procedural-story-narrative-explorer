@@ -1,0 +1,19 @@
+/* Dark theme variables */
+body.dark-mode {
+  --color-bg: #282c34;
+  --color-bg-secondary: #1f232b;
+  --color-text: #e8e8e8;
+  --color-text-secondary: #b8b8b8;
+  --color-border: #3e4451;
+  --color-primary: #4a78ad;
+  --color-primary-hover: #5b8bc2;
+  --color-accent: #c9a76d;
+  --color-accent-hover: #dabb8f;
+  --color-header-bg: #1a1e25;
+  --color-header-text: #e8e8e8;
+  --color-panel-bg: #22262e;
+  --color-shadow: rgba(0, 0, 0, 0.3);
+  --color-splash-gradient-start: #282c34;
+  --color-splash-gradient-end: #1f232b;
+}
+

@@ -2,10 +2,52 @@ import { initSplash } from "uiSplash";
 import { initStoryView } from "uiStoryView";
 import { createNewStory, loadStory } from "storyStorage";
 import { storyCoreInstance } from "storyCore";
+import { CONFIG } from "config";
 
 const splashScreen = document.getElementById("splash-screen");
 const appContainer = document.getElementById("app-container");
 const backToSplashBtn = document.getElementById("back-to-splash");
+const themeToggleBtn = document.getElementById("theme-toggle");
+const lightTheme = document.getElementById("theme-light");
+const darkTheme = document.getElementById("theme-dark");
+
+// Initialize theme based on user preference or system setting
+function initTheme() {
+  const isDarkMode = localStorage.getItem('darkMode') === 'true' || 
+                   (localStorage.getItem('darkMode') === null && CONFIG.theme.prefersDarkMode);
+  
+  if (isDarkMode) {
+    document.body.classList.add('dark-mode');
+    lightTheme.disabled = true;
+    darkTheme.disabled = false;
+  } else {
+    document.body.classList.remove('dark-mode');
+    lightTheme.disabled = false;
+    darkTheme.disabled = true;
+  }
+}
+
+// Toggle between light and dark themes
+function toggleTheme() {
+  const isDarkMode = document.body.classList.contains('dark-mode');
+  localStorage.setItem('darkMode', !isDarkMode);
+  
+  if (isDarkMode) {
+    document.body.classList.remove('dark-mode');
+    lightTheme.disabled = false;
+    darkTheme.disabled = true;
+  } else {
+    document.body.classList.add('dark-mode');
+    lightTheme.disabled = true;
+    darkTheme.disabled = false;
+  }
+}
+
+// Initialize the theme
+initTheme();
+
+// Theme toggle event listener
+themeToggleBtn.addEventListener('click', toggleTheme);
 
 // Initialize the splash screen with callbacks for actions.
 initSplash(splashScreen, {

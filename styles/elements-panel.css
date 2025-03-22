@@ -1,0 +1,89 @@
+/* Story Elements panel styling */
+#story-elements {
+  flex: 1;
+  background-color: var(--color-panel-bg);
+  padding: 20px;
+  overflow-y: auto;
+  transition: background-color var(--transition-speed) ease;
+}
+
+#story-elements h2 {
+  color: var(--color-primary);
+  margin-bottom: 15px;
+  font-size: 1.4rem;
+  border-bottom: 2px solid var(--color-border);
+  padding-bottom: 8px;
+}
+
+.elements-subtitle {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+
+#elements-list h3 {
+  margin-top: 20px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid var(--color-border);
+  padding-bottom: 8px;
+  color: var(--color-text);
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+#elements-list ul {
+  list-style-type: none;
+  padding-left: 0;
+}
+
+#elements-list li {
+  cursor: pointer;
+  padding: 8px 10px;
+  transition: all var(--transition-speed) ease;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  color: var(--color-text);
+}
+
+#elements-list li:hover {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+.element-details {
+  margin-top: 15px;
+  padding: 15px;
+  background: var(--color-bg-secondary);
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 3px 8px var(--color-shadow);
+  transition: all var(--transition-speed) ease;
+}
+
+.element-details h4 {
+  color: var(--color-primary);
+  margin-top: 0;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 8px;
+  font-size: 1.1rem;
+}
+
+.element-details h5 {
+  color: var(--color-accent);
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.relationship-item {
+  margin: 10px 0;
+  padding: 10px;
+  background: rgba(58, 95, 138, 0.1);
+  border-radius: 5px;
+  border-left: 3px solid var(--color-primary);
+  transition: background-color var(--transition-speed) ease;
+}
+
+.relationship-item strong {
+  color: var(--color-accent);
+}

@@ -1,0 +1,60 @@
+/* Form styling */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.form-group select,
+.form-group input {
+  padding: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  font-size: 1rem;
+  transition: all var(--transition-speed) ease;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+.form-group select:focus,
+.form-group input:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(58, 95, 138, 0.2);
+}
+
+.settings-buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+#start-story-btn {
+  background-color: var(--color-accent);
+}
+
+#start-story-btn:hover {
+  background-color: var(--color-accent-hover);
+}
+
+#back-to-splash-btn {
+  background-color: transparent;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+#back-to-splash-btn:hover {
+  background-color: var(--color-bg);
+  border-color: var(--color-text-secondary);
+}

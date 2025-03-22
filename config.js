@@ -16,5 +16,12 @@ export const CONFIG = {
   moods: [
     "mysterious", "upbeat", "dark", "whimsical", 
     "tense", "melancholic", "hopeful"
-  ]
+  ],
+  theme: {
+    prefersDarkMode: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
+    fontFamily: {
+      heading: "'Playfair Display', serif",
+      body: "'Raleway', sans-serif"
+    }
+  }
 };
