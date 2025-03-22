@@ -1,5 +1,5 @@
-import { storyCoreInstance } from "storyCore";
-import { timelineManagerInstance } from "timelineManager";
+import { storyCoreInstance } from "./storyCore.js";
+import { timelineManagerInstance } from "./timelineManager.js";
 
 const STORAGE_KEY = "procedural_story_data";
 

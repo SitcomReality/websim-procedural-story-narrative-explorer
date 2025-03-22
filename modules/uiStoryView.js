@@ -1,7 +1,7 @@
-import { storyCoreInstance } from "storyCore";
-import { saveStory } from "storyStorage";
-import { timelineManagerInstance } from "timelineManager";
-import { narrativeChoicesInstance } from "narrativeChoices";
+import { storyCoreInstance } from "./storyCore.js";
+import { saveStory } from "./storyStorage.js";
+import { timelineManagerInstance } from "./timelineManager.js";
+import { narrativeChoicesInstance } from "./narrativeChoices.js";
 
 export function initStoryView() {
   const storyView = document.getElementById("story-view");
