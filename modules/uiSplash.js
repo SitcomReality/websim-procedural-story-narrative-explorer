@@ -3,17 +3,20 @@ import { CONFIG } from "../config.js";
 export function initSplash(container, { onNewStory, onLoadStory }) {
   container.innerHTML = `
     <div class="splash-content">
-      <h1>Welcome to the Story Narrative Explorer</h1>
+      <h1>Story Narrative Explorer</h1>
+      <p>Create procedurally generated stories with rich characters, events, and locations. Each story unfolds uniquely based on your settings.</p>
       <div class="splash-buttons">
         <button id="new-story-btn">
-          <svg width="20" height="20" viewBox="0 0 24 24">
-            <path fill="#fff" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 15h-2v-2h2Zm0-4h-2V7h2Z"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
           </svg>
           New Story
         </button>
         <button id="load-story-btn">
-          <svg width="20" height="20" viewBox="0 0 24 24">
-            <path fill="#fff" d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 7 7 7 7 0 0 1-4.9-2h2.1a5 5 0 1 0-5-5 5 5 0 0 0 2.7 4H10a3 3 0 1 1 3-3 3 3 0 0 1-2.9-2H13Z"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
           Load Story
         </button>
@@ -24,7 +27,17 @@ export function initSplash(container, { onNewStory, onLoadStory }) {
   container.querySelector("#new-story-btn").addEventListener("click", () => {
     showStorySettingsForm(container, onNewStory);
   });
-  container.querySelector("#load-story-btn").addEventListener("click", onLoadStory);
+  
+  container.querySelector("#load-story-btn").addEventListener("click", () => {
+    // Check if there's a saved story first
+    const savedStory = localStorage.getItem("procedural_story_data");
+    if (savedStory) {
+      onLoadStory();
+    } else {
+      // Show a message if no story is found
+      alert("No saved story found. Please create a new story.");
+    }
+  });
 }
 
 function showStorySettingsForm(container, onSubmit) {
@@ -36,51 +49,49 @@ function showStorySettingsForm(container, onSubmit) {
       
       <div class="form-group">
         <label for="story-title">Story Title</label>
-        <input type="text" id="story-title" value="${CONFIG.defaultTitle}">
+        <input type="text" id="story-title" value="${CONFIG.defaultTitle}" placeholder="Give your story a name">
       </div>
       
       <div class="form-group">
         <label for="story-genre">Genre</label>
         <select id="story-genre">
-          <option value="fantasy" ${CONFIG.initialSettings.genre === "fantasy" ? "selected" : ""}>Fantasy</option>
-          <option value="sci-fi" ${CONFIG.initialSettings.genre === "sci-fi" ? "selected" : ""}>Science Fiction</option>
-          <option value="mystery" ${CONFIG.initialSettings.genre === "mystery" ? "selected" : ""}>Mystery</option>
-          <option value="horror" ${CONFIG.initialSettings.genre === "horror" ? "selected" : ""}>Horror</option>
-          <option value="romance" ${CONFIG.initialSettings.genre === "romance" ? "selected" : ""}>Romance</option>
-          <option value="historical" ${CONFIG.initialSettings.genre === "historical" ? "selected" : ""}>Historical</option>
-          <option value="adventure" ${CONFIG.initialSettings.genre === "adventure" ? "selected" : ""}>Adventure</option>
+          ${CONFIG.genres.map(genre => 
+            `<option value="${genre}" ${CONFIG.initialSettings.genre === genre ? "selected" : ""}>${capitalize(genre)}</option>`
+          ).join('')}
         </select>
       </div>
       
       <div class="form-group">
         <label for="story-setting">Setting</label>
         <select id="story-setting">
-          <option value="medieval" ${CONFIG.initialSettings.setting === "medieval" ? "selected" : ""}>Medieval</option>
-          <option value="futuristic" ${CONFIG.initialSettings.setting === "futuristic" ? "selected" : ""}>Futuristic</option>
-          <option value="contemporary" ${CONFIG.initialSettings.setting === "contemporary" ? "selected" : ""}>Contemporary</option>
-          <option value="ancient" ${CONFIG.initialSettings.setting === "ancient" ? "selected" : ""}>Ancient</option>
-          <option value="post-apocalyptic" ${CONFIG.initialSettings.setting === "post-apocalyptic" ? "selected" : ""}>Post-Apocalyptic</option>
-          <option value="steampunk" ${CONFIG.initialSettings.setting === "steampunk" ? "selected" : ""}>Steampunk</option>
-          <option value="cyberpunk" ${CONFIG.initialSettings.setting === "cyberpunk" ? "selected" : ""}>Cyberpunk</option>
+          ${CONFIG.settings.map(setting => 
+            `<option value="${setting}" ${CONFIG.initialSettings.setting === setting ? "selected" : ""}>${capitalize(setting)}</option>`
+          ).join('')}
         </select>
       </div>
       
       <div class="form-group">
         <label for="story-mood">Mood</label>
         <select id="story-mood">
-          <option value="mysterious" ${CONFIG.initialSettings.mood === "mysterious" ? "selected" : ""}>Mysterious</option>
-          <option value="upbeat" ${CONFIG.initialSettings.mood === "upbeat" ? "selected" : ""}>Upbeat</option>
-          <option value="dark" ${CONFIG.initialSettings.mood === "dark" ? "selected" : ""}>Dark</option>
-          <option value="whimsical" ${CONFIG.initialSettings.mood === "whimsical" ? "selected" : ""}>Whimsical</option>
-          <option value="tense" ${CONFIG.initialSettings.mood === "tense" ? "selected" : ""}>Tense</option>
-          <option value="melancholic" ${CONFIG.initialSettings.mood === "melancholic" ? "selected" : ""}>Melancholic</option>
-          <option value="hopeful" ${CONFIG.initialSettings.mood === "hopeful" ? "selected" : ""}>Hopeful</option>
+          ${CONFIG.moods.map(mood => 
+            `<option value="${mood}" ${CONFIG.initialSettings.mood === mood ? "selected" : ""}>${capitalize(mood)}</option>`
+          ).join('')}
         </select>
       </div>
       
       <div class="settings-buttons">
-        <button id="start-story-btn">Begin Story</button>
-        <button id="back-to-splash-btn">Back</button>
+        <button id="start-story-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+          Begin Story
+        </button>
+        <button id="back-to-splash-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+          Back
+        </button>
       </div>
     </div>
   `;
@@ -105,4 +116,9 @@ function showStorySettingsForm(container, onSubmit) {
   document.getElementById("back-to-splash-btn").addEventListener("click", () => {
     initSplash(container, { onNewStory, onLoadStory: () => {} });
   });
+}
+
+// Add this function for character capitalization
+function capitalize(s) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }

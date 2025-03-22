@@ -26,24 +26,35 @@ export function initStoryView() {
   } else {
     const p = document.createElement("p");
     p.textContent = "Your story will begin here...";
+    p.style.fontStyle = "italic";
+    p.style.color = "#777";
+    p.style.textAlign = "center";
+    p.style.marginTop = "40px";
     storyContent.appendChild(p);
   }
   pageContainer.appendChild(storyContent);
 
-  // Loading indicator
+  // Loading indicator with spinner
   const loadingIndicator = document.createElement("div");
   loadingIndicator.id = "loading-indicator";
-  loadingIndicator.textContent = "";
+  loadingIndicator.innerHTML = `
+    <div class="loading-spinner"></div>
+    <span>Generating next page...</span>
+  `;
   loadingIndicator.style.display = "none";
   pageContainer.appendChild(loadingIndicator);
 
   // Button to generate the next page based on previous context.
   const nextPageBtn = document.createElement("button");
   nextPageBtn.id = "next-page-btn";
-  nextPageBtn.innerText = "Next Page";
+  nextPageBtn.innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14M12 5l7 7-7 7"/>
+    </svg>
+    Continue Story
+  `;
   nextPageBtn.addEventListener("click", async () => {
-    loadingIndicator.textContent = "Generating next page...";
-    loadingIndicator.style.display = "block";
+    loadingIndicator.style.display = "flex";
     nextPageBtn.disabled = true;
     
     try {
@@ -52,8 +63,18 @@ export function initStoryView() {
       
       const newParagraph = document.createElement("p");
       newParagraph.textContent = newPage;
+      
+      // Add a fade-in animation
+      newParagraph.style.opacity = "0";
+      newParagraph.style.transition = "opacity 0.5s ease";
       storyContent.appendChild(newParagraph);
-      storyContent.scrollTop = storyContent.scrollHeight;
+      
+      // Trigger fade-in after adding to DOM
+      setTimeout(() => {
+        newParagraph.style.opacity = "1";
+        storyContent.scrollTop = storyContent.scrollHeight;
+      }, 10);
+      
       updateElementsList();
       saveStory();
     } catch (error) {
@@ -72,7 +93,12 @@ export function initStoryView() {
 
 function updateElementsList() {
   const elementsList = document.getElementById("elements-list");
-  elementsList.innerHTML = "";
+  elementsList.innerHTML = `
+    <div class="elements-header">
+      <h2>Story Elements</h2>
+      <p class="elements-subtitle">Click on any item to view details</p>
+    </div>
+  `;
   const storyElements = storyCoreInstance.getStoryElements();
 
   for (let key in storyElements) {
@@ -83,7 +109,9 @@ function updateElementsList() {
 
     if (storyElements[key].length === 0) {
       const listItem = document.createElement("li");
-      listItem.textContent = "None";
+      listItem.textContent = "None yet";
+      listItem.style.color = "#999";
+      listItem.style.fontStyle = "italic";
       list.appendChild(listItem);
     } else {
       storyElements[key].forEach((item, index) => {

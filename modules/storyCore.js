@@ -137,6 +137,9 @@ export class StoryCore {
   // Generate the next page using previous page context and story elements
   async generateNextPage() {
     try {
+      // Show currently generating message for better user feedback
+      const generatingMessage = "Crafting the next part of your tale...";
+      
       // Construct prompt with all relevant story information
       const previousPages = this.pages.slice(-2).join("\n\n");
       const charactersInfo = this.characters.map(c => `${c.name}: ${c.description}`).join("\n");
