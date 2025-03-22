@@ -167,7 +167,9 @@ main {
   border-top: 1px solid var(--color-border);
   background-color: var(--color-panel-bg);
   height: 200px;
-  overflow-y: auto;
+  overflow-y: hidden;
+  transition: height 0.3s ease;
+  position: relative;
 }
 
 /* Responsive adjustments */

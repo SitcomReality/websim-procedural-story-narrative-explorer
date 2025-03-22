@@ -128,6 +128,14 @@ export class TimelineManager {
     if (!container) return;
     
     container.innerHTML = `
+      <div class="timeline-resize-handle" title="Drag to resize"></div>
+      <button class="timeline-collapse-toggle">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="7 11 12 6 17 11"></polyline>
+          <polyline points="7 17 12 12 17 17"></polyline>
+        </svg>
+        Minimize
+      </button>
       <div class="timeline-container">
         <div class="timeline-past"></div>
         <div class="timeline-present"></div>
@@ -148,8 +156,19 @@ export class TimelineManager {
         <div class="timeline-content">
           <span class="timeline-page">Page ${event.pageIndex + 1}</span>
           <p>${event.summary}</p>
+          <div class="timeline-details">
+            ${event.events && event.events.length ? 
+              `<strong>Events:</strong> ${event.events.map(e => e.name).join(', ')}` : ''}
+          </div>
         </div>
       `;
+      
+      // Make timeline content expandable on click
+      const content = eventEl.querySelector('.timeline-content');
+      content.addEventListener('click', () => {
+        content.classList.toggle('expanded');
+      });
+      
       pastContainer.appendChild(eventEl);
     });
     
@@ -162,8 +181,20 @@ export class TimelineManager {
         <div class="timeline-content">
           <span class="timeline-page">Current</span>
           <p>${this.timeline.present.summary || "Present moment"}</p>
+          ${this.timeline.present.characters ? 
+            `<div class="timeline-details">
+              <strong>Characters:</strong> ${this.timeline.present.characters ? this.timeline.present.characters.join(', ') : ''}
+              ${this.timeline.present.location ? `<br><strong>Location:</strong> ${this.timeline.present.location}` : ''}
+            </div>` : ''}
         </div>
       `;
+      
+      // Make timeline content expandable on click
+      const content = presentEl.querySelector('.timeline-content');
+      content.addEventListener('click', () => {
+        content.classList.toggle('expanded');
+      });
+      
       presentContainer.appendChild(presentEl);
     }
     
@@ -176,10 +207,81 @@ export class TimelineManager {
         <div class="timeline-content">
           <span class="timeline-page">In ${event.pagesAway} page${event.pagesAway !== 1 ? 's' : ''}</span>
           <p>${event.event}</p>
+          <div class="timeline-details">
+            ${event.characters ? `<strong>Characters:</strong> ${event.characters.join(', ')}<br>` : ''}
+            ${event.location ? `<strong>Location:</strong> ${event.location}<br>` : ''}
+            ${event.importance ? `<strong>Importance:</strong> ${event.importance}/10` : ''}
+          </div>
         </div>
       `;
+      
+      // Make timeline content expandable on click
+      const content = eventEl.querySelector('.timeline-content');
+      content.addEventListener('click', () => {
+        content.classList.toggle('expanded');
+      });
+      
       futureContainer.appendChild(eventEl);
     });
+    
+    // Add resize functionality
+    this.setupTimelineResize(container);
+  }
+
+  // Setup timeline resize handler
+  setupTimelineResize(container) {
+    const timelineWrapper = container.closest('.timeline-container-wrapper');
+    const resizeHandle = container.querySelector('.timeline-resize-handle');
+    const collapseToggle = container.querySelector('.timeline-collapse-toggle');
+    
+    let startY, startHeight;
+    
+    function onMouseDown(e) {
+      startY = e.clientY;
+      startHeight = parseInt(document.defaultView.getComputedStyle(timelineWrapper).height, 10);
+      
+      document.documentElement.addEventListener('mousemove', onMouseMove);
+      document.documentElement.addEventListener('mouseup', onMouseUp);
+      
+      e.preventDefault(); // Prevent text selection during drag
+    }
+    
+    function onMouseMove(e) {
+      const newHeight = startHeight - (e.clientY - startY);
+      if (newHeight > 40 && newHeight < window.innerHeight / 2) {
+        timelineWrapper.style.height = `${newHeight}px`;
+      }
+    }
+    
+    function onMouseUp() {
+      document.documentElement.removeEventListener('mousemove', onMouseMove);
+      document.documentElement.removeEventListener('mouseup', onMouseUp);
+    }
+    
+    // Handle collapse/expand
+    collapseToggle.addEventListener('click', () => {
+      const isMinimized = timelineWrapper.classList.toggle('minimized-timeline');
+      
+      // Update button text and icon
+      if (isMinimized) {
+        collapseToggle.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="7 13 12 18 17 13"></polyline>
+          </svg>
+          Expand
+        `;
+      } else {
+        collapseToggle.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="7 11 12 6 17 11"></polyline>
+            <polyline points="7 17 12 12 17 17"></polyline>
+          </svg>
+          Minimize
+        `;
+      }
+    });
+    
+    resizeHandle.addEventListener('mousedown', onMouseDown);
   }
 }
 

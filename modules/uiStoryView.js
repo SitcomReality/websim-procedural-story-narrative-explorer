@@ -117,6 +117,12 @@ async function initializeTimelineView(container) {
   
   // Render the timeline to the container
   timelineManagerInstance.renderTimeline(container);
+  
+  // Set initial height from localStorage if available
+  const savedHeight = localStorage.getItem('timeline_height');
+  if (savedHeight) {
+    container.closest('.timeline-container-wrapper').style.height = `${savedHeight}px`;
+  }
 }
 
 async function initializeNarrativeChoices(container, loadingIndicator, tabsContainer, tabsHeader, tabsContent) {
@@ -185,7 +191,31 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
 function updateTimelineView() {
   const timelineContainer = document.getElementById("timeline-container");
   if (timelineContainer) {
+    // Save current height before re-rendering
+    const wrapper = timelineContainer.closest('.timeline-container-wrapper');
+    const currentHeight = wrapper.style.height;
+    if (currentHeight && currentHeight !== '200px') {
+      localStorage.setItem('timeline_height', parseInt(currentHeight));
+    }
+    
     timelineManagerInstance.renderTimeline(timelineContainer);
+    
+    // Restore height after re-rendering
+    if (currentHeight) {
+      wrapper.style.height = currentHeight;
+    }
+    
+    // Restore minimized state if needed
+    const isMinimized = wrapper.classList.contains('minimized-timeline');
+    if (isMinimized) {
+      const collapseToggle = timelineContainer.querySelector('.timeline-collapse-toggle');
+      collapseToggle.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="7 13 12 18 17 13"></polyline>
+        </svg>
+        Expand
+      `;
+    }
   }
 }
 
