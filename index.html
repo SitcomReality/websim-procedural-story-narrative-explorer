@@ -1,0 +1,46 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Procedural Story Narrative Explorer</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "storyCore": "./modules/storyCore.js",
+      "uiSplash": "./modules/uiSplash.js",
+      "uiStoryView": "./modules/uiStoryView.js",
+      "storyStorage": "./modules/storyStorage.js",
+      "config": "./config.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splash-screen" class="screen">
+    <!-- Content inserted by uiSplash.js -->
+  </div>
+
+  <!-- Main Application Container (hidden by default) -->
+  <div id="app-container" class="screen hidden">
+    <header>
+      <h1>Procedural Story Narrative Explorer</h1>
+      <button id="back-to-splash">Back to Splash</button>
+    </header>
+    <main>
+      <section id="story-view">
+        <!-- Story pages will appear here -->
+      </section>
+      <aside id="story-elements">
+        <h2>Story Elements</h2>
+        <div id="elements-list">
+          <!-- Dynamically generated: events, locations, characters -->
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="main.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
