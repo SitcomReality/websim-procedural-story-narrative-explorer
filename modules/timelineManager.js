@@ -128,7 +128,6 @@ export class TimelineManager {
     if (!container) return;
     
     container.innerHTML = `
-      <div class="timeline-resize-handle" title="Drag to resize"></div>
       <button class="timeline-collapse-toggle">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="7 11 12 6 17 11"></polyline>
@@ -225,9 +224,6 @@ export class TimelineManager {
       futureContainer.appendChild(eventEl);
     });
     
-    // Add resize functionality
-    this.setupTimelineResize(container);
-    
     // Add click handler for document to close expanded timeline contents
     document.addEventListener('click', (e) => {
       // If the click is not on a timeline content element
@@ -240,35 +236,10 @@ export class TimelineManager {
     });
   }
 
-  // Setup timeline resize handler
+  // Setup timeline resize handler - simplified to only handle collapse/expand
   setupTimelineResize(container) {
     const timelineWrapper = container.closest('.timeline-container-wrapper');
-    const resizeHandle = container.querySelector('.timeline-resize-handle');
     const collapseToggle = container.querySelector('.timeline-collapse-toggle');
-    
-    let startY, startHeight;
-    
-    function onMouseDown(e) {
-      startY = e.clientY;
-      startHeight = parseInt(document.defaultView.getComputedStyle(timelineWrapper).height, 10);
-      
-      document.documentElement.addEventListener('mousemove', onMouseMove);
-      document.documentElement.addEventListener('mouseup', onMouseUp);
-      
-      e.preventDefault(); // Prevent text selection during drag
-    }
-    
-    function onMouseMove(e) {
-      const newHeight = startHeight - (e.clientY - startY);
-      if (newHeight > 40 && newHeight < window.innerHeight / 2) {
-        timelineWrapper.style.height = `${newHeight}px`;
-      }
-    }
-    
-    function onMouseUp() {
-      document.documentElement.removeEventListener('mousemove', onMouseMove);
-      document.documentElement.removeEventListener('mouseup', onMouseUp);
-    }
     
     // Handle collapse/expand
     collapseToggle.addEventListener('click', () => {
@@ -292,8 +263,6 @@ export class TimelineManager {
         `;
       }
     });
-    
-    resizeHandle.addEventListener('mousedown', onMouseDown);
   }
 }
 

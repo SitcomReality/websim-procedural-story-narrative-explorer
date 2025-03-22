@@ -26,17 +26,6 @@
   padding: 0 0 20px 0;
 }
 
-.timeline-container:before {
-  content: '';
-  position: absolute;
-  height: 2px;
-  background-color: var(--color-border);
-  top: 50%;
-  left: 0;
-  right: 0;
-  z-index: 1;
-}
-
 .timeline-past, 
 .timeline-future {
   display: flex;
@@ -160,21 +149,6 @@
 .future-event .timeline-point {
   background-color: var(--color-bg-secondary);
   border: 2px solid var(--color-primary);
-}
-
-.timeline-resize-handle {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 5px;
-  background-color: transparent;
-  cursor: ns-resize;
-  z-index: 100;
-}
-
-.timeline-resize-handle:hover {
-  background-color: rgba(var(--color-primary-rgb), 0.2);
 }
 
 .timeline-collapse-toggle {
