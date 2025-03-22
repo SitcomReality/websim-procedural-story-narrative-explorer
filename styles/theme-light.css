@@ -6,8 +6,10 @@ body {
   --color-text-secondary: #555555;
   --color-border: #e0e0e0;
   --color-primary: #3a5f8a;
+  --color-primary-rgb: 58, 95, 138;
   --color-primary-hover: #2c4a6b;
   --color-accent: #af8f59;
+  --color-accent-rgb: 175, 143, 89;
   --color-accent-hover: #8c7247;
   --color-header-bg: #3a5f8a;
   --color-header-text: #ffffff;

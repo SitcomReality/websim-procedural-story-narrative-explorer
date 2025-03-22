@@ -1,4 +1,5 @@
 import { storyCoreInstance } from "storyCore";
+import { timelineManagerInstance } from "timelineManager";
 
 const STORAGE_KEY = "procedural_story_data";
 
@@ -16,6 +17,9 @@ export function createNewStory(settings = {}) {
   if (settings.setting) storyCoreInstance.settings.setting = settings.setting;
   if (settings.mood) storyCoreInstance.settings.mood = settings.mood;
   
+  // Initialize timeline
+  timelineManagerInstance.initializeTimeline();
+  
   console.log("New story created with settings:", storyCoreInstance.settings);
   saveStory();
 }
@@ -31,6 +35,10 @@ export function loadStory() {
     storyCoreInstance.characters = parsed.characters || [];
     storyCoreInstance.settings = parsed.settings || {};
     storyCoreInstance.relationships = parsed.relationships || [];
+    
+    // Initialize timeline with loaded data
+    timelineManagerInstance.initializeTimeline();
+    
     console.log("Story loaded:", storyCoreInstance);
   } else {
     alert("No saved story found. Starting a new story.");
@@ -46,7 +54,8 @@ export function saveStory() {
     locations: storyCoreInstance.locations,
     characters: storyCoreInstance.characters,
     settings: storyCoreInstance.settings,
-    relationships: storyCoreInstance.relationships
+    relationships: storyCoreInstance.relationships,
+    timeline: timelineManagerInstance.timeline
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   console.log("Story saved.");

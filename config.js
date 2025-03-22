@@ -23,5 +23,16 @@ export const CONFIG = {
       heading: "'Playfair Display', serif",
       body: "'Raleway', sans-serif"
     }
+  },
+  // New configuration for timeline features
+  timelineSettings: {
+    futurePredictionCount: 5,    // Number of future events to predict
+    pastEventsDisplayed: 5,      // Number of past events to show in timeline
+    showImportanceIndicator: true // Whether to show event importance
+  },
+  // Configuration for narrative choices
+  narrativeSettings: {
+    choicesPerPage: 3,  // Number of choices to offer
+    allowDirectorsChoice: true // Whether to allow following the "director's" path
   }
 };

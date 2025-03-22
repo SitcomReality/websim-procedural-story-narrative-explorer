@@ -1,5 +1,7 @@
 import { storyCoreInstance } from "storyCore";
 import { saveStory } from "storyStorage";
+import { timelineManagerInstance } from "timelineManager";
+import { narrativeChoicesInstance } from "narrativeChoices";
 
 export function initStoryView() {
   const storyView = document.getElementById("story-view");
@@ -34,6 +36,23 @@ export function initStoryView() {
   }
   pageContainer.appendChild(storyContent);
 
+  // Create timeline section
+  const timelineSection = document.createElement("div");
+  timelineSection.className = "timeline-section";
+  timelineSection.innerHTML = `
+    <h3 class="timeline-title">Story Timeline</h3>
+    <div id="timeline-container"></div>
+  `;
+  pageContainer.appendChild(timelineSection);
+
+  // Initialize the timeline visualization
+  initializeTimelineView(timelineSection.querySelector("#timeline-container"));
+
+  // Create container for narrative choices
+  const choicesContainer = document.createElement("div");
+  choicesContainer.className = "narrative-choices";
+  pageContainer.appendChild(choicesContainer);
+
   // Loading indicator with spinner
   const loadingIndicator = document.createElement("div");
   loadingIndicator.id = "loading-indicator";
@@ -44,23 +63,46 @@ export function initStoryView() {
   loadingIndicator.style.display = "none";
   pageContainer.appendChild(loadingIndicator);
 
-  // Button to generate the next page based on previous context.
-  const nextPageBtn = document.createElement("button");
-  nextPageBtn.id = "next-page-btn";
-  nextPageBtn.innerHTML = `
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M5 12h14M12 5l7 7-7 7"/>
-    </svg>
-    Continue Story
-  `;
-  nextPageBtn.addEventListener("click", async () => {
+  storyView.appendChild(pageContainer);
+  updateElementsList();
+  
+  // Initialize narrative choices
+  initializeNarrativeChoices(choicesContainer, loadingIndicator, storyContent);
+}
+
+async function initializeTimelineView(container) {
+  // Initialize the timeline if not already done
+  await timelineManagerInstance.initializeTimeline();
+  
+  // Render the timeline to the container
+  timelineManagerInstance.renderTimeline(container);
+}
+
+async function initializeNarrativeChoices(container, loadingIndicator, storyContent) {
+  // Generate narrative choices
+  const choices = await narrativeChoicesInstance.generateChoices();
+  
+  // Render choices to the container
+  narrativeChoicesInstance.renderChoices(container, async (choiceIndex) => {
+    // Show loading indicator
     loadingIndicator.style.display = "flex";
-    nextPageBtn.disabled = true;
+    container.style.display = "none";
     
     try {
-      const newPage = await storyCoreInstance.generateNextPage();
-      storyCoreInstance.addPage(newPage);
+      let newPage;
       
+      if (choiceIndex === -1) {
+        // Director's choice (standard flow)
+        newPage = await storyCoreInstance.generateNextPage();
+        
+        // Update timeline after page turn
+        await timelineManagerInstance.updateTimelineAfterPageTurn();
+      } else {
+        // User selected a specific narrative choice
+        newPage = await narrativeChoicesInstance.generatePageFromChoice(choiceIndex);
+      }
+      
+      // Add the new page to the story content
       const newParagraph = document.createElement("p");
       newParagraph.textContent = newPage;
       
@@ -75,20 +117,30 @@ export function initStoryView() {
         storyContent.scrollTop = storyContent.scrollHeight;
       }, 10);
       
+      // Update story elements and timeline
       updateElementsList();
+      updateTimelineView();
+      
+      // Generate new choices for the next page
+      await narrativeChoicesInstance.generateChoices();
+      narrativeChoicesInstance.renderChoices(container, arguments.callee);
+      
       saveStory();
     } catch (error) {
       console.error("Error generating page:", error);
       alert("There was an error generating the next page. Please try again.");
     } finally {
       loadingIndicator.style.display = "none";
-      nextPageBtn.disabled = false;
+      container.style.display = "flex";
     }
   });
-  pageContainer.appendChild(nextPageBtn);
+}
 
-  storyView.appendChild(pageContainer);
-  updateElementsList();
+function updateTimelineView() {
+  const timelineContainer = document.getElementById("timeline-container");
+  if (timelineContainer) {
+    timelineManagerInstance.renderTimeline(timelineContainer);
+  }
 }
 
 function updateElementsList() {
@@ -171,7 +223,7 @@ function showElementDetails(item, elementType) {
   detailsPanel.appendChild(closeBtn);
   
   // Add the panel to the elements section
-  document.getElementById("story-elements").appendChild(detailsPanel);
+  document.getElementById("elements-list").appendChild(detailsPanel);
 }
 
 function capitalize(s) {

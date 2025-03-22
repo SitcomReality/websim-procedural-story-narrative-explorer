@@ -6,8 +6,10 @@ body.dark-mode {
   --color-text-secondary: #b8b8b8;
   --color-border: #3e4451;
   --color-primary: #4a78ad;
+  --color-primary-rgb: 74, 120, 173;
   --color-primary-hover: #5b8bc2;
   --color-accent: #c9a76d;
+  --color-accent-rgb: 201, 167, 109;
   --color-accent-hover: #dabb8f;
   --color-header-bg: #1a1e25;
   --color-header-text: #e8e8e8;

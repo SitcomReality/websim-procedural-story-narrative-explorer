@@ -1,0 +1,150 @@
+import { storyCoreInstance } from "storyCore.js";
+import { saveStory } from "storyStorage.js";
+import { timelineManagerInstance } from "./timelineManager.js";
+
+export class NarrativeChoices {
+  constructor() {
+    this.currentChoices = [];
+  }
+  
+  // Generate a set of narrative choices for the current story point
+  async generateChoices() {
+    try {
+      const completion = await websim.chat.completions.create({
+        messages: [
+          {
+            role: "system",
+            content: `Generate 3 narrative choices for how the story could continue.
+            Each choice should offer a distinct direction while remaining consistent with established characters and setting.
+            Respond with JSON in this format:
+            [
+              {
+                "choice": "Brief description of choice",
+                "effect": "How this would affect the narrative",
+                "direction": "tone shift or narrative direction"
+              }
+            ]`
+          },
+          {
+            role: "user",
+            content: `Current story context: ${storyCoreInstance.pages.slice(-1)[0] || "Story beginning"}
+            
+            Characters: ${JSON.stringify(storyCoreInstance.characters)}
+            Locations: ${JSON.stringify(storyCoreInstance.locations)}
+            Past events: ${JSON.stringify(storyCoreInstance.events)}
+            Story genre: ${storyCoreInstance.settings.genre}
+            Story setting: ${storyCoreInstance.settings.setting}
+            Story mood: ${storyCoreInstance.settings.mood}`
+          }
+        ],
+        json: true
+      });
+      
+      this.currentChoices = JSON.parse(completion.content);
+      return this.currentChoices;
+    } catch (error) {
+      console.error("Error generating narrative choices:", error);
+      return [{
+        choice: "Continue as planned",
+        effect: "The story will proceed naturally",
+        direction: "neutral"
+      }];
+    }
+  }
+  
+  // Generate the next page based on the chosen narrative direction
+  async generatePageFromChoice(choiceIndex) {
+    try {
+      const selectedChoice = this.currentChoices[choiceIndex];
+      
+      if (!selectedChoice) {
+        // If no valid choice, fall back to standard generation
+        return await storyCoreInstance.generateNextPage();
+      }
+      
+      const completion = await websim.chat.completions.create({
+        messages: [
+          {
+            role: "system",
+            content: "You are a creative storyteller who writes engaging narrative prose."
+          },
+          {
+            role: "user",
+            content: `Continue the story based on this narrative choice: "${selectedChoice.choice}"
+            
+            Previous content: ${storyCoreInstance.pages.slice(-1)[0] || "Story beginning"}
+            
+            Characters: ${JSON.stringify(storyCoreInstance.characters)}
+            Locations: ${JSON.stringify(storyCoreInstance.locations)}
+            Past events: ${JSON.stringify(storyCoreInstance.events)}
+            
+            The chosen direction is: ${selectedChoice.direction}
+            The effect should be: ${selectedChoice.effect}
+            
+            Write the next page of the story that follows this choice.`
+          }
+        ]
+      });
+      
+      const newPage = completion.content;
+      
+      // Add the page and extract entities
+      storyCoreInstance.addPage(newPage);
+      await storyCoreInstance.extractEntities(newPage);
+      
+      // Update the timeline
+      await timelineManagerInstance.updateTimelineAfterPageTurn();
+      
+      // Save progress
+      saveStory();
+      
+      return newPage;
+    } catch (error) {
+      console.error("Error generating page from choice:", error);
+      return "The path forward seems unclear, but the story must continue...";
+    }
+  }
+  
+  // Render choice buttons to a container
+  renderChoices(container, onChoiceSelected) {
+    if (!container) return;
+    
+    container.innerHTML = "";
+    
+    // Add "director's choice" button
+    const directorChoiceBtn = document.createElement("button");
+    directorChoiceBtn.className = "choice-btn directors-choice";
+    directorChoiceBtn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3L4 7l4 4"/>
+        <path d="M4 7h16"/>
+        <path d="M16 21l4-4-4-4"/>
+        <path d="M20 17H4"/>
+      </svg>
+      Follow Story's Course
+    `;
+    directorChoiceBtn.addEventListener("click", () => {
+      onChoiceSelected(-1); // -1 indicates "director's choice"
+    });
+    container.appendChild(directorChoiceBtn);
+    
+    // Add narrative choice buttons
+    this.currentChoices.forEach((choice, index) => {
+      const choiceBtn = document.createElement("button");
+      choiceBtn.className = "choice-btn";
+      choiceBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+        ${choice.choice}
+      `;
+      choiceBtn.title = choice.effect;
+      choiceBtn.addEventListener("click", () => {
+        onChoiceSelected(index);
+      });
+      container.appendChild(choiceBtn);
+    });
+  }
+}
+
+export const narrativeChoicesInstance = new NarrativeChoices();
