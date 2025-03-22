@@ -169,10 +169,9 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
       // Generate new choices for the next page
       await narrativeChoicesInstance.generateChoices();
       
-      // Fix: Use a direct function reference instead of arguments.callee
       const handleChoiceSelection = async (idx) => {
-        await loadingIndicator.style.display = "flex";
-        await container.style.display = "none";
+        loadingIndicator.style.display = "flex";
+        container.style.display = "none";
         // Rest of the handler code would be here
       };
       
