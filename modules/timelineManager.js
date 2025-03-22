@@ -128,6 +128,7 @@ export class TimelineManager {
     if (!container) return;
     
     container.innerHTML = `
+      <div class="timeline-resize-handle" title="Drag to resize"></div>
       <button class="timeline-collapse-toggle">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="7 11 12 6 17 11"></polyline>
@@ -163,12 +164,6 @@ export class TimelineManager {
         </div>
       `;
       
-      // Make timeline content expandable on click
-      const content = eventEl.querySelector('.timeline-content');
-      content.addEventListener('click', () => {
-        content.classList.toggle('expanded');
-      });
-      
       pastContainer.appendChild(eventEl);
     });
     
@@ -188,12 +183,6 @@ export class TimelineManager {
             </div>` : ''}
         </div>
       `;
-      
-      // Make timeline content expandable on click
-      const content = presentEl.querySelector('.timeline-content');
-      content.addEventListener('click', () => {
-        content.classList.toggle('expanded');
-      });
       
       presentContainer.appendChild(presentEl);
     }
@@ -215,14 +204,38 @@ export class TimelineManager {
         </div>
       `;
       
-      // Make timeline content expandable on click
-      const content = eventEl.querySelector('.timeline-content');
-      content.addEventListener('click', () => {
-        content.classList.toggle('expanded');
-      });
-      
       futureContainer.appendChild(eventEl);
     });
+    
+    // Modify the click handlers for timeline content
+    container.querySelectorAll('.timeline-content').forEach(content => {
+      content.addEventListener('click', (e) => {
+        e.stopPropagation();
+        
+        // Get the event data
+        const eventEl = content.closest('.timeline-event');
+        const eventType = eventEl.classList.contains('past-event') ? 'past' : 
+                        eventEl.classList.contains('present-event') ? 'present' : 'future';
+        
+        // Determine which timeline item was clicked
+        let eventData;
+        if (eventType === 'past') {
+          const index = Array.from(pastContainer.children).indexOf(eventEl);
+          eventData = this.timeline.past[index];
+        } else if (eventType === 'present') {
+          eventData = this.timeline.present;
+        } else {
+          const index = Array.from(futureContainer.children).indexOf(eventEl);
+          eventData = this.timeline.future[index];
+        }
+        
+        // Show details in a tooltip panel
+        this.showTimelineEventDetails(eventData, eventType, e);
+      });
+    });
+    
+    // Add resize functionality
+    this.setupTimelineResize(container);
     
     // Add click handler for document to close expanded timeline contents
     document.addEventListener('click', (e) => {
@@ -236,10 +249,105 @@ export class TimelineManager {
     });
   }
 
-  // Setup timeline resize handler - simplified to only handle collapse/expand
+  // Show timeline event details
+  showTimelineEventDetails(event, eventType, clickEvent) {
+    // Remove any existing info panels
+    document.querySelectorAll(".info-panel").forEach(panel => panel.remove());
+    
+    // Create info panel
+    let title;
+    if (eventType === 'past') {
+      title = `Past Event - Page ${event.pageIndex + 1}`;
+    } else if (eventType === 'present') {
+      title = 'Current Story Point';
+    } else {
+      title = `Future Event (${event.pagesAway} page${event.pagesAway !== 1 ? 's' : ''} ahead)`;
+    }
+    
+    const panel = createInfoPanel(title);
+    
+    // Build content based on event type
+    let content = '';
+    
+    if (eventType === 'past' || eventType === 'present') {
+      content += `<p>${event.summary || "No summary available."}</p>`;
+      
+      if (event.events && event.events.length) {
+        content += `<h5>Associated Events:</h5>`;
+        event.events.forEach(e => {
+          content += `<p><span class="highlight-event">${e.name}</span>: ${e.description || "No description"}</p>`;
+        });
+      }
+    } else {
+      // Future event
+      content += `<p><strong>Event:</strong> ${event.event}</p>`;
+      
+      if (event.characters && event.characters.length) {
+        content += `<h5>Characters Involved:</h5>`;
+        content += `<p>${event.characters.map(c => `<span class="highlight-character">${c}</span>`).join(', ')}</p>`;
+      }
+      
+      if (event.location) {
+        content += `<p><strong>Location:</strong> <span class="highlight-location">${event.location}</span></p>`;
+      }
+      
+      if (event.importance) {
+        content += `<p><strong>Significance:</strong> ${event.importance}/10</p>`;
+      }
+    }
+    
+    panel.querySelector('.info-panel-content').innerHTML = content;
+    
+    // Position the panel
+    const rect = clickEvent.target.getBoundingClientRect();
+    
+    // Position above the timeline item
+    panel.style.left = `${rect.left}px`;
+    panel.style.bottom = `${window.innerHeight - rect.top + 10}px`;
+    
+    // Ensure panel doesn't go off-screen horizontally
+    setTimeout(() => {
+      const panelRect = panel.getBoundingClientRect();
+      if (panelRect.right > window.innerWidth) {
+        panel.style.left = `${window.innerWidth - panelRect.width - 20}px`;
+      }
+      if (panelRect.left < 0) {
+        panel.style.left = '20px';
+      }
+    }, 0);
+    
+    document.body.appendChild(panel);
+  }
+  
+  // Setup timeline resize handler
   setupTimelineResize(container) {
     const timelineWrapper = container.closest('.timeline-container-wrapper');
+    const resizeHandle = container.querySelector('.timeline-resize-handle');
     const collapseToggle = container.querySelector('.timeline-collapse-toggle');
+    
+    let startY, startHeight;
+    
+    function onMouseDown(e) {
+      startY = e.clientY;
+      startHeight = parseInt(document.defaultView.getComputedStyle(timelineWrapper).height, 10);
+      
+      document.documentElement.addEventListener('mousemove', onMouseMove);
+      document.documentElement.addEventListener('mouseup', onMouseUp);
+      
+      e.preventDefault(); // Prevent text selection during drag
+    }
+    
+    function onMouseMove(e) {
+      const newHeight = startHeight - (e.clientY - startY);
+      if (newHeight > 40 && newHeight < window.innerHeight / 2) {
+        timelineWrapper.style.height = `${newHeight}px`;
+      }
+    }
+    
+    function onMouseUp() {
+      document.documentElement.removeEventListener('mousemove', onMouseMove);
+      document.documentElement.removeEventListener('mouseup', onMouseUp);
+    }
     
     // Handle collapse/expand
     collapseToggle.addEventListener('click', () => {
@@ -263,6 +371,8 @@ export class TimelineManager {
         `;
       }
     });
+    
+    resizeHandle.addEventListener('mousedown', onMouseDown);
   }
 }
 

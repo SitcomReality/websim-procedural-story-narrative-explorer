@@ -75,3 +75,32 @@ backToSplashBtn.addEventListener("click", () => {
     splashScreen.classList.remove("hidden");
   }
 });
+
+// Utility function to create info panels
+function createInfoPanel(title) {
+  const panel = document.createElement('div');
+  panel.className = 'info-panel';
+  panel.innerHTML = `
+    <button class="info-panel-close" aria-label="Close">×</button>
+    <h4>${title}</h4>
+    <div class="info-panel-content"></div>
+  `;
+  
+  // Close button handler
+  panel.querySelector('.info-panel-close').addEventListener('click', () => {
+    panel.remove();
+  });
+  
+  // Close when clicking outside
+  document.addEventListener('click', function closePanel(e) {
+    if (!panel.contains(e.target) && document.body.contains(panel)) {
+      panel.remove();
+      document.removeEventListener('click', closePanel);
+    }
+  });
+  
+  return panel;
+}
+
+// Make it globally available
+window.createInfoPanel = createInfoPanel;

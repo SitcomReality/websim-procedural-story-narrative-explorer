@@ -257,49 +257,73 @@ function updateElementsList() {
   }
 }
 
+function createInfoPanel(title) {
+  const panel = document.createElement("div");
+  panel.className = "info-panel";
+  panel.innerHTML = `
+    <div class="info-panel-header">
+      <h4>${title}</h4>
+      <button class="close-button">Close</button>
+    </div>
+    <div class="info-panel-content"></div>
+  `;
+  return panel;
+}
+
 function showElementDetails(item, elementType) {
-  // Remove any existing details panel
-  const existingPanel = document.querySelector(".element-details");
-  if (existingPanel) existingPanel.remove();
+  // Remove any existing info panels
+  document.querySelectorAll(".info-panel").forEach(panel => panel.remove());
   
-  const detailsPanel = document.createElement("div");
-  detailsPanel.className = "element-details";
+  // Create tooltip panel
+  const panel = createInfoPanel(`${elementType === "characters" ? "Character" : elementType === "locations" ? "Location" : "Event"}: ${item.name}`);
   
-  let detailsHTML = `<h4>${item.name}</h4>`;
-  
-  if (item.description) {
-    detailsHTML += `<p>${item.description}</p>`;
-  }
+  let content = `<p>${item.description || "No description available."}</p>`;
   
   // For characters, show their relationships
   if (elementType === "characters") {
     const relationships = storyCoreInstance.getCharacterRelationships(item.name);
     if (relationships.length > 0) {
-      detailsHTML += `<h5>Relationships:</h5><div class="relationships">`;
+      content += `<h5>Relationships:</h5><div class="relationships">`;
       relationships.forEach(rel => {
         const otherCharacter = rel.character1 === item.name ? rel.character2 : rel.character1;
-        detailsHTML += `
+        content += `
           <div class="relationship-item">
             <strong>${otherCharacter}</strong>: ${rel.relationship}
             <p>${rel.description}</p>
           </div>
         `;
       });
-      detailsHTML += `</div>`;
+      content += `</div>`;
     }
   }
   
-  detailsPanel.innerHTML = detailsHTML;
+  panel.querySelector('.info-panel-content').innerHTML = content;
   
-  // Close button
-  const closeBtn = document.createElement("button");
-  closeBtn.textContent = "Close";
-  closeBtn.style.marginTop = "10px";
-  closeBtn.addEventListener("click", () => detailsPanel.remove());
-  detailsPanel.appendChild(closeBtn);
+  // Position panel next to the element
+  const element = event.target;
+  const rect = element.getBoundingClientRect();
   
-  // Add the panel to the elements section
-  document.getElementById("elements-list").appendChild(detailsPanel);
+  // Position to the right of the element if possible, otherwise to the left
+  const spaceRight = window.innerWidth - rect.right;
+  const panelWidth = 350; // max-width from CSS
+  
+  if (spaceRight >= panelWidth + 20) {
+    panel.style.left = `${rect.right + 10}px`;
+  } else {
+    panel.style.right = `${window.innerWidth - rect.left + 10}px`;
+  }
+  
+  panel.style.top = `${rect.top}px`;
+  
+  // Ensure panel doesn't go off-screen vertically
+  setTimeout(() => {
+    const panelRect = panel.getBoundingClientRect();
+    if (panelRect.bottom > window.innerHeight) {
+      panel.style.top = `${window.innerHeight - panelRect.height - 20}px`;
+    }
+  }, 0);
+
+  document.body.appendChild(panel);
 }
 
 function capitalize(s) {
