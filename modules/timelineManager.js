@@ -136,6 +136,7 @@ export class TimelineManager {
         </svg>
         Minimize
       </button>
+      <h3 class="timeline-title">Story Timeline</h3>
       <div class="timeline-container">
         <div class="timeline-past"></div>
         <div class="timeline-present"></div>
@@ -226,6 +227,17 @@ export class TimelineManager {
     
     // Add resize functionality
     this.setupTimelineResize(container);
+    
+    // Add click handler for document to close expanded timeline contents
+    document.addEventListener('click', (e) => {
+      // If the click is not on a timeline content element
+      if (!e.target.closest('.timeline-content')) {
+        // Close all expanded timeline contents
+        document.querySelectorAll('.timeline-content.expanded').forEach(el => {
+          el.classList.remove('expanded');
+        });
+      }
+    });
   }
 
   // Setup timeline resize handler
