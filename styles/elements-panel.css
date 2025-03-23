@@ -11,9 +11,9 @@
 
 /* Toggle handle styles */
 .elements-resize-handle {
-  position: absolute;
-  top: 0;
-  bottom: 0;
+  position: fixed;
+  top: 70px; /* Account for header height */
+  bottom: 200px; /* Account for timeline height */
   left: 0;
   width: 5px;
   background-color: transparent;

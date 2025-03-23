@@ -406,11 +406,18 @@ function capitalize(s) {
 function setupElementsPanelToggle(elementsPanel, resizeHandle) {
   let isCollapsed = false;
   
-  // Make sure the resize handle stays in a fixed position
-  resizeHandle.style.position = 'absolute';
-  resizeHandle.style.top = '0';
-  resizeHandle.style.bottom = '0';
-  resizeHandle.style.left = '0';
+  // Calculate and update the resize handle position
+  function updateResizeHandlePosition() {
+    const rect = elementsPanel.getBoundingClientRect();
+    resizeHandle.style.top = `${rect.top}px`;
+    resizeHandle.style.bottom = `${window.innerHeight - rect.bottom}px`;
+    resizeHandle.style.height = `${rect.height}px`;
+    resizeHandle.style.left = `${rect.left}px`;
+  }
+  
+  // Update handle position initially and on window resize
+  updateResizeHandlePosition();
+  window.addEventListener('resize', updateResizeHandlePosition);
   
   resizeHandle.addEventListener('click', () => {
     isCollapsed = !isCollapsed;
@@ -428,5 +435,8 @@ function setupElementsPanelToggle(elementsPanel, resizeHandle) {
       storyView.style.flex = "3";
       resizeHandle.classList.remove('collapsed');
     }
+    
+    // Update handle position after layout changes
+    setTimeout(updateResizeHandlePosition, 300);
   });
 }
