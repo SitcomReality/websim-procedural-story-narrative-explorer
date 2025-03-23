@@ -418,8 +418,12 @@ function capitalize(s) {
 }
 
 function showElementDetails(item, elementType) {
+  console.log("showElementDetails called with:", item, elementType);
+  console.log("Event object:", event);
+  
   // Create tooltip panel title
   const title = `${elementType === "characters" ? "Character" : elementType === "locations" ? "Location" : "Event"}: ${item.name}`;
+  console.log("Panel title:", title);
   
   // Create content
   let content = `<p>${item.description || "No description available."}</p>`;
@@ -427,6 +431,7 @@ function showElementDetails(item, elementType) {
   // For characters, show their relationships
   if (elementType === "characters") {
     const relationships = storyCoreInstance.getCharacterRelationships(item.name);
+    console.log("Character relationships:", relationships);
     if (relationships.length > 0) {
       content += `<h5>Relationships:</h5><div class="relationships">`;
       relationships.forEach(rel => {
@@ -442,6 +447,16 @@ function showElementDetails(item, elementType) {
     }
   }
   
+  console.log("Panel content:", content);
+  
   // Create the panel at a position near the clicked element
-  createInfoPanel(title, content, { x: event.clientX + 10, y: event.clientY + 10 });
+  const position = { x: event.clientX + 10, y: event.clientY + 10 };
+  console.log("Panel position:", position);
+  
+  try {
+    createInfoPanel(title, content, position);
+    console.log("Info panel created successfully");
+  } catch (error) {
+    console.error("Error creating info panel:", error);
+  }
 }
