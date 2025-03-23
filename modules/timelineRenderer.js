@@ -13,15 +13,13 @@ export function renderTimeline(timelineData, container) {
   
   container.innerHTML = `
     <div class="timeline-resize-handle" title="Drag to resize"></div>
-    <div class="timeline-container">
-      <h3 class="timeline-title">Story Timeline</h3>
-      <div class="timeline-track">
-        <div class="timeline-past"></div>
-        <div class="timeline-present"></div>
-        <div class="timeline-future"></div>
-        ${CONFIG.timelineSettings.enableFinaleEvent && timelineData.finale ? 
-          `<div class="timeline-finale"></div>` : ''}
-      </div>
+    <h3 class="timeline-title">Story Timeline</h3>
+    <div class="timeline-track">
+      <div class="timeline-past"></div>
+      <div class="timeline-present"></div>
+      <div class="timeline-future"></div>
+      ${CONFIG.timelineSettings.enableFinaleEvent && timelineData.finale ? 
+        `<div class="timeline-finale"></div>` : ''}
     </div>
   `;
   
