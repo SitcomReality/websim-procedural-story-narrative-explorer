@@ -222,6 +222,7 @@
   right: 20px;
   top: auto;
   z-index: 10;
+  margin-left: 0;
   background-color: var(--color-bg-secondary);
   border-left: 2px solid var(--color-border);
   box-shadow: -5px 0 10px var(--color-shadow);
@@ -244,7 +245,7 @@
   text-align: center;
   padding: 10px 15px;
   border-radius: 6px;
-  background-color: rgba(var(--color-accent-rgb), 0.15);
+  background-color: rgba(var(--color-accent-rgb), 0.95);
   margin-top: 10px;
   box-shadow: 0 2px 5px var(--color-shadow);
   font-size: 0.9rem;
@@ -252,6 +253,12 @@
   position: relative;
   border-left: 3px solid var(--color-accent);
   font-weight: 500;
+  color: var(--color-bg);
+}
+
+body.dark-mode .finale-content {
+  background-color: rgba(var(--color-accent-rgb), 0.9);
+  color: var(--color-bg-secondary);
 }
 
 .finale-event.unachievable .finale-content {

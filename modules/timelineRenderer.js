@@ -5,6 +5,7 @@
 
 import { createEnhancedInfoPanel } from "./infoPanel.js";
 import { CONFIG } from "../config.js";
+import { setupFinaleVisibility } from "./finaleHandler.js";
 
 // Render the timeline into a provided container
 export function renderTimeline(timelineData, container) {
@@ -170,7 +171,7 @@ function renderFutureEvents(futureEvents, container) {
 }
 
 // Render finale event
-function renderFinaleEvent(finaleEvent, container) {
+function renderFinaleEvent(finaleEvent, finaleContainer) {
   const finaleEl = document.createElement('div');
   finaleEl.className = `timeline-event finale-event ${finaleEvent.achievable ? 'achievable' : 'unachievable'}`;
   finaleEl.innerHTML = `
@@ -190,7 +191,7 @@ function renderFinaleEvent(finaleEvent, container) {
     </div>
   `;
   
-  container.appendChild(finaleEl);
+  finaleContainer.appendChild(finaleEl);
   
   // Add click handler for finale event
   finaleEl.querySelector('.timeline-content').addEventListener('click', (e) => {
@@ -198,9 +199,8 @@ function renderFinaleEvent(finaleEvent, container) {
     showFinaleEventDetails(finaleEvent, e);
   });
   
-  // Ensure finale is always visible at the right edge
-  // Add observer to check if finale would be out of view
-  observeFinaleVisibility(container, finaleEl);
+  // Use the new module to handle finale visibility
+  setupFinaleVisibility(finaleContainer.closest('.timeline-section'), finaleEl);
 }
 
 // Setup click handlers for timeline events
@@ -395,90 +395,4 @@ function setupTimelineResize(container) {
   });
   
   resizeHandle.addEventListener('mousedown', onMouseDown);
-}
-
-// Ensure finale is always visible at the right edge
-function observeFinaleVisibility(container, finaleEl) {
-  // Early return if container or finaleEl is null/undefined
-  if (!container || !finaleEl) return;
-  
-  const timelineContainer = container.querySelector('.timeline-container');
-  if (!timelineContainer) return;
-  
-  // Check if finale is out of view and fix it if needed
-  function checkFinaleVisibility() {
-    // Skip if finaleEl is no longer in the DOM
-    if (!finaleEl || !document.body.contains(finaleEl)) return;
-    
-    const timelineRect = timelineContainer.getBoundingClientRect();
-    const finaleRect = finaleEl.getBoundingClientRect();
-    
-    // If finale is to the right of the visible area
-    if (finaleRect.left > timelineRect.right - 50) {
-      finaleEl.classList.add('fixed-finale');
-      
-      // Position relative to the timeline container wrapper to ensure proper vertical alignment
-      const wrapper = container.closest('.timeline-container-wrapper');
-      if (wrapper) {
-        const wrapperRect = wrapper.getBoundingClientRect();
-        // Vertically center the finale element
-        const topPosition = wrapperRect.top + (timelineContainer.offsetHeight / 2) - (finaleEl.offsetHeight / 2);
-        finaleEl.style.top = `${topPosition}px`;
-      }
-    } else {
-      // Reset position when scrolled into view
-      if (finaleEl.classList.contains('fixed-finale')) {
-        finaleEl.style.position = '';
-        finaleEl.style.right = '';
-        finaleEl.style.top = '';
-        finaleEl.classList.remove('fixed-finale');
-      }
-    }
-  }
-  
-  // Initial check
-  setTimeout(checkFinaleVisibility, 100);
-  
-  // Set up mutation observer to detect when timeline is resized or changed
-  const timelineObserver = new MutationObserver(() => {
-    checkFinaleVisibility();
-  });
-  
-  timelineObserver.observe(timelineContainer, {
-    childList: true,
-    subtree: true,
-    attributes: true
-  });
-  
-  // Set up intersection observer to monitor when finale goes out of view
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) {
-        checkFinaleVisibility();
-      } else {
-        // Reset position when scrolled into view
-        if (finaleEl && document.body.contains(finaleEl)) {
-          finaleEl.style.position = '';
-          finaleEl.style.right = '';
-          finaleEl.style.top = '';
-          finaleEl.classList.remove('fixed-finale');
-        }
-      }
-    });
-  }, {
-    root: timelineContainer,
-    threshold: 0.1 // Lower threshold to catch it earlier
-  });
-  
-  if (finaleEl) {
-    observer.observe(finaleEl);
-  }
-  
-  // Also check when scrolling or resizing the timeline container
-  timelineContainer.addEventListener('scroll', checkFinaleVisibility);
-  window.addEventListener('resize', checkFinaleVisibility);
-  
-  // Check again after a short delay to ensure everything is properly laid out
-  setTimeout(checkFinaleVisibility, 500);
-  setTimeout(checkFinaleVisibility, 1000);
 }
