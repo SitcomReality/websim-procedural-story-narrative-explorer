@@ -168,20 +168,70 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
       updateTimelineView();
       
       // Generate new choices for the next page
-      await narrativeChoicesInstance.generateChoices();
+      const newChoices = await narrativeChoicesInstance.generateChoices();
       
-      narrativeChoicesInstance.renderChoices(container, (idx) => {
-        // Use the current function scope instead of creating a new function
-        const choiceHandler = async (index) => {
-          loadingIndicator.style.display = "flex";
-          container.style.display = "none";
-          
-          // The rest of the handler logic continues in the parent function
-          // This prevents recursive creation of functions with the same code
-          initializeNarrativeChoices(container, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
-        };
+      // FIXED: Removed the recursive call pattern that caused the issue
+      narrativeChoicesInstance.renderChoices(container, (nextChoiceIndex) => {
+        // This will be handled by a fresh call to initializeNarrativeChoices
+        // when the user clicks a choice button
+        // Show loading indicator
+        loadingIndicator.style.display = "flex";
+        container.style.display = "none";
         
-        choiceHandler(idx);
+        // Create a new tab for the loading content
+        const nextPageNumber = storyCoreInstance.pages.length + 1;
+        const { tab, tabPane } = createNewTab(nextPageNumber, "Generating content...", tabsHeader, tabsContent, true);
+        
+        // Activate the new tab
+        activateTab(nextPageNumber - 1);
+        
+        // Process the choice (either director's choice or user choice)
+        (async () => {
+          try {
+            let nextPage;
+            
+            if (nextChoiceIndex === -1) {
+              // Director's choice (standard flow)
+              nextPage = await storyCoreInstance.generateNextPage();
+              storyCoreInstance.addPage(nextPage);
+              
+              // Update timeline after page turn
+              await timelineManagerInstance.updateTimelineAfterPageTurn();
+            } else {
+              // User selected a specific narrative choice
+              nextPage = await narrativeChoicesInstance.generatePageFromChoice(nextChoiceIndex);
+            }
+            
+            // Update the content of the new tab
+            tabPane.innerHTML = '';
+            const newParagraph = document.createElement("p");
+            newParagraph.textContent = nextPage;
+            tabPane.appendChild(newParagraph);
+            
+            // Update story elements and timeline
+            updateElementsList();
+            updateTimelineView();
+            
+            // Set up the next set of choices
+            initializeNarrativeChoices(container, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
+            
+            saveStory();
+          } catch (error) {
+            console.error("Error generating page:", error);
+            alert("There was an error generating the next page. Please try again.");
+            
+            // Remove the tab if there was an error
+            tab.remove();
+            tabPane.remove();
+            
+            // Activate the previous tab
+            activateTab(nextPageNumber - 2);
+            
+            // Restore the choices
+            loadingIndicator.style.display = "none";
+            container.style.display = "flex";
+          }
+        })();
       });
       
       saveStory();
