@@ -332,55 +332,62 @@ export class TimelineManager {
 
   // Show timeline event details
   showTimelineEventDetails(event, eventType, clickEvent) {
-    // Create info panel content
-    let title;
-    if (eventType === 'past') {
-      title = `Past Event - Page ${event.pageIndex + 1}`;
-    } else if (eventType === 'present') {
-      title = 'Current Story Point';
-    } else {
-      title = `Future Event (${event.pagesAway} page${event.pagesAway !== 1 ? 's' : ''} ahead)`;
-    }
-    
-    // Build content based on event type
-    let content = '';
-    
-    if (eventType === 'past' || eventType === 'present') {
-      content += `<p>${event.summary || "No summary available."}</p>`;
-      
-      if (event.events && event.events.length) {
-        content += `<h5>Associated Events:</h5>`;
-        event.events.forEach(e => {
-          content += `<p><span class="highlight-event">${e.name}</span>: ${e.description || "No description"}</p>`;
-        });
-      }
-    } else {
-      // Future event
-      content += `<p><strong>Event:</strong> ${event.event}</p>`;
-      
-      if (event.characters && event.characters.length) {
-        content += `<h5>Characters Involved:</h5>`;
-        content += `<p>${event.characters.map(c => `<span class="highlight-character">${c}</span>`).join(', ')}</p>`;
+    // Import the enhanced info panel dynamically
+    import("./infoPanel.js").then(module => {
+      // Create info panel content
+      let title;
+      if (eventType === 'past') {
+        title = `Past Event - Page ${event.pageIndex + 1}`;
+      } else if (eventType === 'present') {
+        title = 'Current Story Point';
+      } else {
+        title = `Future Event (${event.pagesAway} page${event.pagesAway !== 1 ? 's' : ''} ahead)`;
       }
       
-      if (event.location) {
-        content += `<p><strong>Location:</strong> <span class="highlight-location">${event.location}</span></p>`;
+      // Build content based on event type
+      let content = '';
+      
+      if (eventType === 'past' || eventType === 'present') {
+        content += `<p>${event.summary || "No summary available."}</p>`;
+        
+        if (event.events && event.events.length) {
+          content += `<h5>Associated Events:</h5>`;
+          event.events.forEach(e => {
+            content += `<p><span class="highlight-event">${e.name}</span>: ${e.description || "No description"}</p>`;
+          });
+        }
+      } else {
+        // Future event
+        content += `<p><strong>Event:</strong> ${event.event}</p>`;
+        
+        if (event.characters && event.characters.length) {
+          content += `<h5>Characters Involved:</h5>`;
+          content += `<p>${event.characters.map(c => `<span class="highlight-character">${c}</span>`).join(', ')}</p>`;
+        }
+        
+        if (event.location) {
+          content += `<p><strong>Location:</strong> <span class="highlight-location">${event.location}</span></p>`;
+        }
+        
+        if (event.importance) {
+          content += `<p><strong>Significance:</strong> ${event.importance}/10</p>`;
+        }
       }
       
-      if (event.importance) {
-        content += `<p><strong>Significance:</strong> ${event.importance}/10</p>`;
-      }
-    }
-    
-    // Get optimal position based on the click target
-    const rect = clickEvent.target.getBoundingClientRect();
-    const position = {
-      left: rect.left,
-      bottom: window.innerHeight - rect.top + 10
-    };
-    
-    // Create the panel with content and position
-    createInfoPanel(title, content, position);
+      // Get optimal position based on the click target
+      const rect = clickEvent.target.getBoundingClientRect();
+      const position = {
+        left: rect.left,
+        bottom: window.innerHeight - rect.top + 10
+      };
+      
+      // Create the panel with content and position using the enhanced version
+      module.createEnhancedInfoPanel(title, content, position);
+    }).catch(error => {
+      console.error("Error importing infoPanel module:", error);
+      // Fallback to original createInfoPanel
+      createInfoPanel(title, content, position);
+    });
   }
 
   // Setup timeline resize handler
