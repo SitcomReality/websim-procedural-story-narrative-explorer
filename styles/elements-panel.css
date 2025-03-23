@@ -11,8 +11,8 @@
 
 /* Toggle button for collapsing panel */
 .elements-toggle-btn {
-  position: absolute;
-  left: 0;
+  position: fixed;
+  right: 300px; /* Default position when sidebar is expanded */
   top: 50%;
   transform: translateY(-50%);
   background-color: var(--color-primary);
@@ -28,7 +28,7 @@
   opacity: 0.7;
   z-index: 10;
   box-shadow: 2px 0 5px var(--color-shadow);
-  transition: opacity var(--transition-speed) ease;
+  transition: right var(--transition-speed) ease, opacity var(--transition-speed) ease;
   pointer-events: auto;  /* Ensure button always responds to events */
 }
 
@@ -45,7 +45,7 @@
 }
 
 #story-elements.collapsed .elements-toggle-btn {
-  left: 6px;  /* Adjusted from 12px to 6px for better positioning */
+  right: 0;  /* Position when sidebar is collapsed */
 }
 
 #story-elements h2 {

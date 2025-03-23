@@ -22,7 +22,17 @@ export function initStoryView() {
   toggleBtn.addEventListener("click", () => {
     elementsPanel.classList.toggle("collapsed");
     toggleBtn.innerHTML = elementsPanel.classList.contains("collapsed") ? "◀" : "▶";  
+    // Update toggle button position based on panel width
+    const panelWidth = elementsPanel.getBoundingClientRect().width;
+    toggleBtn.style.right = elementsPanel.classList.contains("collapsed") ? "0px" : `${panelWidth}px`;
   });
+
+  // Initial position setup
+  setTimeout(() => {
+    const panelWidth = elementsPanel.getBoundingClientRect().width;
+    toggleBtn.style.right = `${panelWidth}px`;
+  }, 100);
+
   elementsPanel.appendChild(toggleBtn);
 
   // Create tabs container 
