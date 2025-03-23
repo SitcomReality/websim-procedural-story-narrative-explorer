@@ -38,7 +38,7 @@ export function initStoryView() {
   loadingIndicator.id = "loading-indicator";
   loadingIndicator.innerHTML = `
     <div class="loading-spinner"></div>
-    <span>Generating next page...</span>
+    <span id="loading-message">Generating next page...</span>
   `;
   loadingIndicator.style.display = "none";
   storyView.appendChild(loadingIndicator);
@@ -132,6 +132,7 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
   // Render choices to the container
   narrativeChoicesInstance.renderChoices(container, async (choiceIndex) => {
     // Show loading indicator
+    loadingIndicator.querySelector('#loading-message').textContent = 'Generating next page...';
     loadingIndicator.style.display = "flex";
     container.style.display = "none";
     
@@ -163,6 +164,9 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
       newParagraph.textContent = newPage;
       tabPane.appendChild(newParagraph);
       
+      // Update message to indicate we're now generating choices
+      loadingIndicator.querySelector('#loading-message').textContent = 'Generating story options...';
+      
       // Update story elements and timeline
       updateElementsList();
       updateTimelineView();
@@ -175,6 +179,7 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
         // This will be handled by a fresh call to initializeNarrativeChoices
         // when the user clicks a choice button
         // Show loading indicator
+        loadingIndicator.querySelector('#loading-message').textContent = 'Generating next page...';
         loadingIndicator.style.display = "flex";
         container.style.display = "none";
         
@@ -207,6 +212,9 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
             const newParagraph = document.createElement("p");
             newParagraph.textContent = nextPage;
             tabPane.appendChild(newParagraph);
+            
+            // Update message to indicate we're now generating choices
+            loadingIndicator.querySelector('#loading-message').textContent = 'Generating story options...';
             
             // Update story elements and timeline
             updateElementsList();
