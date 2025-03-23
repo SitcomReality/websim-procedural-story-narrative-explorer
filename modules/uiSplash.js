@@ -12,6 +12,13 @@ export function initSplash(container, { onNewStory, onLoadStory }) {
           </svg>
           New Story
         </button>
+        <button id="custom-story-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+          Custom Story
+        </button>
         <button id="load-story-btn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -26,6 +33,10 @@ export function initSplash(container, { onNewStory, onLoadStory }) {
 
   container.querySelector("#new-story-btn").addEventListener("click", () => {
     showStorySettingsForm(container, { onNewStory, onLoadStory });
+  });
+  
+  container.querySelector("#custom-story-btn").addEventListener("click", () => {
+    showCustomStoryForm(container, { onNewStory, onLoadStory });
   });
   
   container.querySelector("#load-story-btn").addEventListener("click", () => {
@@ -118,7 +129,34 @@ function showStorySettingsForm(container, { onNewStory, onLoadStory }) {
   });
 }
 
-// Add this function for character capitalization
+function showCustomStoryForm(container, { onNewStory, onLoadStory }) {
+  // Clear container first
+  container.innerHTML = '';
+  
+  // Import and initialize the story setup wizard
+  import('./storySetupWizard.js').then(module => {
+    module.initStorySetupWizard(container, () => {
+      onNewStory();
+    });
+  }).catch(error => {
+    console.error("Error loading story setup wizard:", error);
+    // Show error and return to splash
+    container.innerHTML = `
+      <div class="splash-content">
+        <h1>Error</h1>
+        <p>Failed to load the story setup wizard. Please try again.</p>
+        <div class="splash-buttons">
+          <button id="back-btn">Back to Splash</button>
+        </div>
+      </div>
+    `;
+    
+    container.querySelector("#back-btn").addEventListener("click", () => {
+      initSplash(container, { onNewStory, onLoadStory });
+    });
+  });
+}
+
 function capitalize(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
