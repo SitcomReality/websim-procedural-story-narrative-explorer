@@ -193,6 +193,15 @@ export class NarrativeChoices {
     
     container.innerHTML = "";
     
+    // Add details container
+    const detailsContainer = document.createElement("div");
+    detailsContainer.className = "choice-details-container";
+    detailsContainer.innerHTML = `
+      <div class="choice-details-title"></div>
+      <div class="choice-details-description"></div>
+      <div class="choice-details-effect"></div>
+    `;
+    
     // Add "director's choice" button
     const directorChoiceBtn = document.createElement("button");
     directorChoiceBtn.className = "choice-btn directors-choice";
@@ -227,16 +236,47 @@ export class NarrativeChoices {
           <path d="M5 12h14M12 5l7 7-7 7"/>
         </svg>`;
       
+      // Truncate choice text for button display
+      let truncatedChoice = choice.choice;
+      if (truncatedChoice.length > 30) {
+        truncatedChoice = truncatedChoice.substring(0, 27) + "...";
+      }
+      
       choiceBtn.innerHTML = `
         ${icon}
-        ${choice.choice}
+        ${truncatedChoice}
         ${isFinaleChoice ? '<span class="toward-finale-indicator">→ Finale</span>' : ''}
       `;
+      
       choiceBtn.title = choice.effect;
+      
+      // Mouse events for showing details
+      choiceBtn.addEventListener("mouseenter", () => {
+        detailsContainer.style.display = "block";
+        detailsContainer.querySelector(".choice-details-title").textContent = choice.choice;
+        detailsContainer.querySelector(".choice-details-effect").textContent = choice.effect || "";
+        
+        // Add additional details if available
+        let descriptionText = "";
+        if (choice.direction) {
+          descriptionText += `Direction: ${choice.direction}`;
+        }
+        detailsContainer.querySelector(".choice-details-description").textContent = descriptionText;
+      });
+      
       choiceBtn.addEventListener("click", () => {
         onChoiceSelected(index);
       });
+      
       container.appendChild(choiceBtn);
+    });
+    
+    // Add the details container at the end
+    container.appendChild(detailsContainer);
+    
+    // Hide details when mouse leaves the choice container
+    container.addEventListener("mouseleave", () => {
+      detailsContainer.style.display = "none";
     });
   }
 }

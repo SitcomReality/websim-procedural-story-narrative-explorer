@@ -138,6 +138,9 @@
   border-radius: 6px;
   transition: all var(--transition-speed) ease;
   position: relative;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .directors-choice {
@@ -175,4 +178,31 @@
   border-radius: 4px;
   margin-left: 5px;
   color: var(--color-text);
+}
+
+/* Choice details container */
+.choice-details-container {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px;
+  margin-top: 15px;
+  background-color: rgba(var(--color-primary-rgb), 0.1);
+  border-radius: 6px;
+  border-left: 3px solid var(--color-primary);
+  color: var(--color-text);
+  display: none;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.choice-details-title {
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: var(--color-primary);
+}
+
+.choice-details-effect {
+  font-style: italic;
+  margin-top: 5px;
+  color: var(--color-text-secondary);
 }
