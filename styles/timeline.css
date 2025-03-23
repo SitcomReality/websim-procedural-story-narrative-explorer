@@ -14,8 +14,9 @@
   margin-bottom: 5px;
   border-bottom: 1px solid var(--color-border);
   padding-bottom: 5px;
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  z-index: 0;
+  left: 10px;
 }
 
 .timeline-container {
@@ -23,7 +24,7 @@
   position: relative;
   min-height: 120px;
   overflow-x: auto;
-  padding: 0 0 20px 0;
+  padding: 0 0 15px 0;
   justify-content: center;
 }
 
@@ -35,14 +36,14 @@
 
 .timeline-past {
   justify-content: flex-end;
-  padding-right: 10px;
+  padding-right: 5px;
   flex-basis: 50%;
   min-width: max-content;
 }
 
 .timeline-future {
   justify-content: flex-start;
-  padding-left: 10px;
+  padding-left: 5px;
   flex-basis: 50%;
   min-width: max-content;
 }
@@ -51,7 +52,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 0 20px;
+  padding: 0 10px;
   position: relative;
   z-index: 2;
 }
@@ -61,9 +62,9 @@
   flex-direction: column;
   align-items: center;
   position: relative;
-  margin: 0 15px;
-  max-width: 150px;
-  min-width: 100px;
+  margin: 0 8px;
+  max-width: 140px;
+  min-width: 90px;
   align-self: flex-start;
 }
 
@@ -84,10 +85,10 @@
 
 .timeline-content {
   text-align: center;
-  padding: 10px;
+  padding: 8px;
   border-radius: 6px;
   background-color: var(--color-bg);
-  margin-top: 10px;
+  margin-top: 8px;
   box-shadow: 0 2px 5px var(--color-shadow);
   font-size: 0.9rem;
   cursor: pointer;

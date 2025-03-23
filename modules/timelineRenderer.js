@@ -20,8 +20,8 @@ export function renderTimeline(timelineData, container) {
       </svg>
       Minimize
     </button>
-    <h3 class="timeline-title">Story Timeline</h3>
     <div class="timeline-container">
+      <h3 class="timeline-title">Story Timeline</h3>
       <div class="timeline-past"></div>
       <div class="timeline-present"></div>
       <div class="timeline-future"></div>
