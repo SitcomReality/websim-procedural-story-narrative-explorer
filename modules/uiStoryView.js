@@ -406,6 +406,12 @@ function capitalize(s) {
 function setupElementsPanelToggle(elementsPanel, resizeHandle) {
   let isCollapsed = false;
   
+  // Make sure the resize handle stays in a fixed position
+  resizeHandle.style.position = 'absolute';
+  resizeHandle.style.top = '0';
+  resizeHandle.style.bottom = '0';
+  resizeHandle.style.left = '0';
+  
   resizeHandle.addEventListener('click', () => {
     isCollapsed = !isCollapsed;
     
