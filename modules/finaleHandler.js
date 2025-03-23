@@ -30,47 +30,48 @@ export function setupFinaleVisibility(container, finaleEl) {
     }
   }
   
-  // Initial check
-  setTimeout(checkFinaleVisibility, 100);
+  // Initial check with a delay to prevent layout thrashing
+  setTimeout(checkFinaleVisibility, 300);
   
-  // Set up mutation observer to detect when timeline is resized or changed
+  // Set up mutation observer with a debounce mechanism
+  let debounceTimer;
   const timelineObserver = new MutationObserver(() => {
-    checkFinaleVisibility();
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(checkFinaleVisibility, 200);
   });
   
   timelineObserver.observe(timelineContainer, {
     childList: true,
-    subtree: true,
-    attributes: true
+    subtree: false,  // Reduced depth to improve performance
+    attributes: false // Don't watch attributes to reduce callbacks
   });
   
-  // Set up intersection observer to monitor when finale goes out of view
+  // Use a less aggressive intersection observer approach
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) {
-        checkFinaleVisibility();
-      } else {
-        // Only remove fixed position when scrolled into view naturally
-        if (finaleEl && document.body.contains(finaleEl) && 
-            entry.intersectionRatio > 0.5) { // Only if mostly visible
-          finaleEl.classList.remove('fixed-finale');
-        }
+        requestAnimationFrame(checkFinaleVisibility);
+      } else if (entry.intersectionRatio > 0.5) {
+        finaleEl.classList.remove('fixed-finale');
       }
     });
   }, {
-    root: timelineContainer,
-    threshold: [0.1, 0.5] // Check at different visibility thresholds
+    threshold: [0.5], // Only check at 50% visibility
+    root: timelineContainer
   });
   
-  if (finaleEl) {
-    observer.observe(finaleEl);
-  }
+  observer.observe(finaleEl);
   
-  // Also check when scrolling or resizing the timeline container
-  timelineContainer.addEventListener('scroll', checkFinaleVisibility);
-  window.addEventListener('resize', checkFinaleVisibility);
+  // Use more efficient event listeners
+  let scrollTimer;
+  timelineContainer.addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(checkFinaleVisibility, 100);
+  });
   
-  // Check again after a short delay to ensure everything is properly laid out
-  setTimeout(checkFinaleVisibility, 500);
-  setTimeout(checkFinaleVisibility, 1000);
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(checkFinaleVisibility, 200);
+  });
 }
