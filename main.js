@@ -1,6 +1,6 @@
 import { initSplash } from "uiSplash";
 import { initStoryView } from "uiStoryView";
-import { createNewStory, loadStory } from "storyStorage";
+import { createNewStory, loadStory, saveStory } from "storyStorage";
 import { storyCoreInstance } from "storyCore";
 import { CONFIG } from "config";
 import { createInfoPanel } from "./modules/uiInfoPanel.js";
@@ -72,7 +72,25 @@ function showApp() {
 
 backToSplashBtn.addEventListener("click", () => {
   if (confirm("Return to Splash? Unsaved progress might be lost.")) {
+    // Save current story before returning to splash
+    saveStory();
+    
+    // Clear the current app display
     appContainer.classList.add("hidden");
+    
+    // Reinitialize the splash screen
+    initSplash(splashScreen, {
+      onNewStory: (settings) => {
+        createNewStory(settings);
+        showApp();
+      },
+      onLoadStory: () => {
+        loadStory();
+        showApp();
+      }
+    });
+    
+    // Show the splash screen
     splashScreen.classList.remove("hidden");
   }
 });

@@ -8,7 +8,7 @@ import { createNewStory, saveStory } from "./storyStorage.js";
 import { timelineManagerInstance } from "./timelineManager.js";
 import { synopsisManagerInstance } from "./synopsisManager.js";
 
-export function initStorySetupWizard(container, onComplete) {
+export function initStorySetupWizard(container, onComplete, onCancel) {
   const steps = [
     {
       title: "Story Basics",
@@ -393,6 +393,29 @@ export function initStorySetupWizard(container, onComplete) {
 
   // Start at first step
   navigateToStep(0);
+
+  // Add a cancel button to the wizard controls
+  const wizardControls = container.querySelector('.wizard-controls');
+  const cancelButton = document.createElement('button');
+  cancelButton.id = 'cancel-wizard';
+  cancelButton.className = 'wizard-btn secondary';
+  cancelButton.innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+    Cancel
+  `;
+  
+  // Insert cancel button at the beginning
+  wizardControls.insertBefore(cancelButton, wizardControls.firstChild);
+  
+  // Handle cancel button click
+  cancelButton.addEventListener('click', () => {
+    if (confirm('Cancel story creation? All progress will be lost.')) {
+      if (onCancel) onCancel();
+    }
+  });
 }
 
 // STEP 1: Basic story settings

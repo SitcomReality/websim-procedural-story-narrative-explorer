@@ -2,16 +2,24 @@ import { storyCoreInstance } from "./storyCore.js";
 import { timelineManagerInstance } from "./timelineManager.js";
 import { synopsisManagerInstance } from "./synopsisManager.js";
 
-const STORAGE_KEY = "procedural_story_data";
+const STORAGE_KEY_PREFIX = "procedural_story_"; // New prefix for multiple saves
+const STORAGE_INDEX_KEY = "procedural_story_index"; // For storing list of all saves
 
 export function createNewStory(settings = {}) {
-  localStorage.removeItem(STORAGE_KEY);
+  // Generate a unique ID for the new story
+  const storyId = Date.now().toString();
+  const creationDate = new Date().toISOString();
+  
+  // Initialize the story core
   storyCoreInstance.title = settings.title || "New Story";
   storyCoreInstance.pages = [];
   storyCoreInstance.events = [];
   storyCoreInstance.locations = [];
   storyCoreInstance.characters = [];
   storyCoreInstance.relationships = [];
+  storyCoreInstance.creationDate = creationDate;
+  storyCoreInstance.lastSaved = creationDate;
+  storyCoreInstance.id = storyId;
   
   // Apply settings if provided
   if (settings.genre) storyCoreInstance.settings.genre = settings.genre;
@@ -23,12 +31,70 @@ export function createNewStory(settings = {}) {
   
   console.log("New story created with settings:", storyCoreInstance.settings);
   saveStory();
+  
+  // Update the story index
+  updateStoryIndex(storyId, storyCoreInstance.title, creationDate);
 }
 
-export function loadStory() {
-  const data = localStorage.getItem(STORAGE_KEY);
+export function saveStory() {
+  const storyId = storyCoreInstance.id || Date.now().toString();
+  
+  // If the story doesn't have an ID yet, generate one and update the index
+  if (!storyCoreInstance.id) {
+    storyCoreInstance.id = storyId;
+    updateStoryIndex(storyId, storyCoreInstance.title, new Date().toISOString());
+  }
+  
+  // Update last saved time
+  storyCoreInstance.lastSaved = new Date().toISOString();
+  
+  const data = {
+    id: storyId,
+    title: storyCoreInstance.title,
+    pages: storyCoreInstance.pages,
+    events: storyCoreInstance.events,
+    locations: storyCoreInstance.locations,
+    characters: storyCoreInstance.characters,
+    settings: storyCoreInstance.settings,
+    relationships: storyCoreInstance.relationships,
+    timeline: timelineManagerInstance.timeline,
+    synopsis: synopsisManagerInstance.synopsis,
+    synopsisLastUpdated: synopsisManagerInstance.lastUpdated,
+    creationDate: storyCoreInstance.creationDate || storyCoreInstance.lastSaved,
+    lastSaved: storyCoreInstance.lastSaved
+  };
+  
+  // Save the story to its own key
+  localStorage.setItem(`${STORAGE_KEY_PREFIX}${storyId}`, JSON.stringify(data));
+  console.log(`Story saved with ID: ${storyId}`);
+  
+  // Update title in the index if it has changed
+  const index = getStoryIndex();
+  const storyEntry = index.find(entry => entry.id === storyId);
+  if (storyEntry && storyEntry.title !== storyCoreInstance.title) {
+    storyEntry.title = storyCoreInstance.title;
+    localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(index));
+  }
+}
+
+export function loadStory(storyId) {
+  // If no storyId provided, load the most recently used story
+  if (!storyId) {
+    const index = getStoryIndex();
+    if (index.length === 0) {
+      alert("No saved stories found. Starting a new story.");
+      createNewStory();
+      return;
+    }
+    // Sort by last modified and get the most recent
+    storyId = index[0].id;
+  }
+  
+  const data = localStorage.getItem(`${STORAGE_KEY_PREFIX}${storyId}`);
+  
   if (data) {
     const parsed = JSON.parse(data);
+    storyCoreInstance.id = parsed.id;
     storyCoreInstance.title = parsed.title || "Loaded Story";
     storyCoreInstance.pages = parsed.pages || [];
     storyCoreInstance.events = parsed.events || [];
@@ -36,6 +102,8 @@ export function loadStory() {
     storyCoreInstance.characters = parsed.characters || [];
     storyCoreInstance.settings = parsed.settings || {};
     storyCoreInstance.relationships = parsed.relationships || [];
+    storyCoreInstance.creationDate = parsed.creationDate;
+    storyCoreInstance.lastSaved = parsed.lastSaved;
     
     // Load synopsis data
     if (parsed.synopsis) {
@@ -47,27 +115,103 @@ export function loadStory() {
     timelineManagerInstance.initializeTimeline();
     
     console.log("Story loaded:", storyCoreInstance);
+    
+    // Update this story as the most recently accessed
+    updateStoryIndex(storyId, storyCoreInstance.title, parsed.creationDate, true);
   } else {
-    alert("No saved story found. Starting a new story.");
+    alert("Story not found. Starting a new story.");
     createNewStory();
   }
 }
 
-export function saveStory() {
-  const data = {
-    title: storyCoreInstance.title,
-    pages: storyCoreInstance.pages,
-    events: storyCoreInstance.events,
-    locations: storyCoreInstance.locations,
-    characters: storyCoreInstance.characters,
-    settings: storyCoreInstance.settings,
-    relationships: storyCoreInstance.relationships,
-    timeline: timelineManagerInstance.timeline,
-    synopsis: synopsisManagerInstance.synopsis,
-    synopsisLastUpdated: synopsisManagerInstance.lastUpdated
-  };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  console.log("Story saved.");
+export function getStoryIndex() {
+  const indexData = localStorage.getItem(STORAGE_INDEX_KEY);
+  if (indexData) {
+    try {
+      return JSON.parse(indexData);
+    } catch (e) {
+      console.error("Error parsing story index:", e);
+      return [];
+    }
+  }
+  return [];
+}
+
+export function updateStoryIndex(storyId, title, creationDate, moveToTop = false) {
+  let index = getStoryIndex();
+  
+  // Find if this story is already in the index
+  const existingIndex = index.findIndex(entry => entry.id === storyId);
+  
+  if (existingIndex >= 0) {
+    // Update existing entry
+    index[existingIndex].title = title;
+    
+    // If moveToTop is true, move this story to the top of the list
+    if (moveToTop && existingIndex !== 0) {
+      const entry = index.splice(existingIndex, 1)[0];
+      index.unshift(entry);
+    }
+  } else {
+    // Add new entry at the beginning
+    index.unshift({
+      id: storyId,
+      title: title,
+      creationDate: creationDate
+    });
+  }
+  
+  localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(index));
+}
+
+export function deleteStory(storyId) {
+  // Remove the story data
+  localStorage.removeItem(`${STORAGE_KEY_PREFIX}${storyId}`);
+  
+  // Update the index
+  let index = getStoryIndex();
+  index = index.filter(entry => entry.id !== storyId);
+  localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(index));
+  
+  console.log(`Story ${storyId} deleted`);
+  return index;
+}
+
+export function calculateStorageUsage() {
+  let totalSize = 0;
+  let storageLimit = 0;
+  
+  try {
+    // Calculate total size of all items in localStorage
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      const value = localStorage.getItem(key);
+      totalSize += (key.length + value.length) * 2; // Multiply by 2 for UTF-16 encoding
+    }
+    
+    // Convert to KB
+    totalSize = (totalSize / 1024).toFixed(2);
+    
+    // Approximate storage limit (5MB for most browsers)
+    storageLimit = 5 * 1024;
+    
+    // Calculate percentage used
+    const percentageUsed = ((totalSize / storageLimit) * 100).toFixed(1);
+    
+    return {
+      used: totalSize,
+      limit: storageLimit,
+      percentage: percentageUsed
+    };
+  } catch (e) {
+    console.error("Error calculating storage usage:", e);
+    return {
+      used: 0,
+      limit: 0,
+      percentage: 0,
+      error: e.message
+    };
+  }
 }
 
 window.addEventListener("beforeunload", saveStory);

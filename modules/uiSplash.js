@@ -28,8 +28,14 @@ export function initSplash(container, { onNewStory, onLoadStory }) {
           Load Story
         </button>
       </div>
+      <div class="storage-info">
+        <p>Storage usage: <span id="storage-percentage">Calculating...</span></p>
+      </div>
     </div>
   `;
+
+  // Update storage usage information
+  updateStorageInfo();
 
   container.querySelector("#new-story-btn").addEventListener("click", () => {
     showStorySettingsForm(container, { onNewStory, onLoadStory });
@@ -40,14 +46,127 @@ export function initSplash(container, { onNewStory, onLoadStory }) {
   });
   
   container.querySelector("#load-story-btn").addEventListener("click", () => {
-    // Check if there's a saved story first
-    const savedStory = localStorage.getItem("procedural_story_data");
-    if (savedStory) {
-      onLoadStory();
-    } else {
-      // Show a message if no story is found
-      alert("No saved story found. Please create a new story.");
+    showStoriesList(container, { onNewStory, onLoadStory });
+  });
+}
+
+function updateStorageInfo() {
+  import('./storyStorage.js').then(module => {
+    const storageInfo = module.calculateStorageUsage();
+    const storageEl = document.getElementById("storage-percentage");
+    
+    if (storageEl) {
+      if (storageInfo.error) {
+        storageEl.textContent = "Unable to calculate";
+      } else {
+        storageEl.textContent = `${storageInfo.percentage}% (${storageInfo.used}KB / ${storageInfo.limit}KB)`;
+      }
     }
+  }).catch(err => {
+    console.error("Error loading storage module:", err);
+    const storageEl = document.getElementById("storage-percentage");
+    if (storageEl) {
+      storageEl.textContent = "Unable to calculate";
+    }
+  });
+}
+
+function showStoriesList(container, { onNewStory, onLoadStory }) {
+  import('./storyStorage.js').then(module => {
+    const storyIndex = module.getStoryIndex();
+    
+    if (!storyIndex || storyIndex.length === 0) {
+      alert("No saved stories found. Please create a new story.");
+      return;
+    }
+    
+    // Format date for display
+    const formatDate = (dateStr) => {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+    };
+    
+    const listContent = document.createElement("div");
+    listContent.className = "stories-list-container";
+    listContent.innerHTML = `
+      <div class="story-settings-form stories-list">
+        <h2>Your Stories</h2>
+        <div class="stories-grid">
+          ${storyIndex.map(story => `
+            <div class="story-card" data-id="${story.id}">
+              <h3>${story.title}</h3>
+              <p class="story-date">Created: ${formatDate(story.creationDate || 'Unknown')}</p>
+              <div class="story-actions">
+                <button class="load-story-action" data-id="${story.id}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                  </svg>
+                  Load
+                </button>
+                <button class="delete-story-action" data-id="${story.id}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                    <line x1="10" y1="11" x2="10" y2="17"/>
+                    <line x1="14" y1="11" x2="14" y2="17"/>
+                  </svg>
+                  Delete
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="settings-buttons">
+          <button id="back-to-splash-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            Back
+          </button>
+        </div>
+      </div>
+    `;
+    
+    // Clear current content and add the list
+    container.innerHTML = '';
+    container.appendChild(listContent);
+    
+    // Handle load story button clicks
+    listContent.querySelectorAll('.load-story-action').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const storyId = btn.getAttribute('data-id');
+        module.loadStory(storyId);
+        onLoadStory();
+      });
+    });
+    
+    // Handle delete story button clicks
+    listContent.querySelectorAll('.delete-story-action').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Prevent bubbling to parent which might trigger load
+        
+        const storyId = btn.getAttribute('data-id');
+        const storyTitle = storyIndex.find(s => s.id === storyId)?.title || 'this story';
+        
+        if (confirm(`Are you sure you want to delete "${storyTitle}"? This cannot be undone.`)) {
+          module.deleteStory(storyId);
+          
+          // Refresh the list to show updated stories
+          showStoriesList(container, { onNewStory, onLoadStory });
+          
+          // Update storage info
+          updateStorageInfo();
+        }
+      });
+    });
+    
+    // Handle back button
+    listContent.querySelector("#back-to-splash-btn").addEventListener("click", () => {
+      initSplash(container, { onNewStory, onLoadStory });
+    });
+    
+  }).catch(err => {
+    console.error("Error loading story storage module:", err);
+    alert("An error occurred while loading your stories. Please try again.");
   });
 }
 
@@ -137,6 +256,9 @@ function showCustomStoryForm(container, { onNewStory, onLoadStory }) {
   import('./storySetupWizard.js').then(module => {
     module.initStorySetupWizard(container, () => {
       onNewStory();
+    }, () => {
+      // This is the cancel callback - go back to splash
+      initSplash(container, { onNewStory, onLoadStory });
     });
   }).catch(error => {
     console.error("Error loading story setup wizard:", error);
