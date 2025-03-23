@@ -433,6 +433,17 @@ function observeFinaleVisibility(container, finaleEl) {
   // Initial check
   setTimeout(checkFinaleVisibility, 100);
   
+  // Set up mutation observer to detect when timeline is resized or changed
+  const timelineObserver = new MutationObserver(() => {
+    checkFinaleVisibility();
+  });
+  
+  timelineObserver.observe(timelineContainer, {
+    childList: true,
+    subtree: true,
+    attributes: true
+  });
+  
   // Set up intersection observer to monitor when finale goes out of view
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -455,6 +466,7 @@ function observeFinaleVisibility(container, finaleEl) {
   
   observer.observe(finaleEl);
   
-  // Also check when scrolling the timeline container
+  // Also check when scrolling or resizing the timeline container
   timelineContainer.addEventListener('scroll', checkFinaleVisibility);
+  window.addEventListener('resize', checkFinaleVisibility);
 }
