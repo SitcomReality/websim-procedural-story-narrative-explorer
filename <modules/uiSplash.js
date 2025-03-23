@@ -74,53 +74,61 @@ function updateStorageInfo() {
 function showStoriesList(container, { onNewStory, onLoadStory }) {
   import('./storyStorage.js').then(module => {
     const storyIndex = module.getStoryIndex();
-    
+
     if (!storyIndex || storyIndex.length === 0) {
       alert("No saved stories found. Please create a new story.");
       return;
     }
-    
+
     // Format date for display
     const formatDate = (dateStr) => {
       const date = new Date(dateStr);
+      if (isNaN(date)) {
+        return "Invalid Date"; // Handle invalid dates gracefully
+      }
       return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
     };
-    
+
     const listContent = document.createElement("div");
     listContent.className = "stories-list-container";
     listContent.innerHTML = `
       <div class="story-settings-form stories-list">
         <h2>Your Stories</h2>
         <div class="stories-grid">
-          ${storyIndex.map(story => `
-            <div class="story-card" data-id="${story.id}">
-              <h3>${story.title}</h3>
-              <p class="story-date">Created: ${formatDate(story.creationDate || 'Unknown')}</p>
-              <div class="story-actions">
-                <button class="load-story-action" data-id="${story.id}">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5 12h14M12 5l7 7-7 7"/>
-                  </svg>
-                  Load
-                </button>
-                <button class="import-to-wizard-action" data-id="${story.id}">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 16v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2"/>
-                    <rect x="8" y="2" width="13" height="13" rx="2"/>
-                  </svg>
-                  Use as Template
-                </button>
-                <button class="delete-story-action" data-id="${story.id}">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                    <line x1="10" y1="11" x2="10" y2="17"/>
-                    <line x1="14" y1="11" x2="14" y2="17"/>
-                  </svg>
-                  Delete
-                </button>
+          ${storyIndex.map(story => {
+            const formattedDate = formatDate(story.creationDate || 'Invalid Date');
+            const isInvalidDate = formattedDate === "Invalid Date";
+            return `
+              <div class="story-card ${isInvalidDate ? 'invalid-date-story' : ''}" data-id="${story.id}">
+                <h3>${story.title}</h3>
+                <p class="story-date">Created: ${formattedDate}</p>
+                ${isInvalidDate ? '<p class="invalid-date-warning">Possible corrupted save file</p>' : ''}
+                <div class="story-actions">
+                  <button class="load-story-action" data-id="${story.id}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                    Load
+                  </button>
+                  <button class="import-to-wizard-action" data-id="${story.id}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 16v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2"/>
+                      <rect x="8" y="2" width="13" height="13" rx="2"/>
+                    </svg>
+                    Use as Template
+                  </button>
+                  <button class="delete-story-action" data-id="${story.id}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                      <line x1="10" y1="11" x2="10" y2="17"/>
+                      <line x1="14" y1="11" x2="14" y2="17"/>
+                    </svg>
+                    Delete
+                  </button>
+                </div>
               </div>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
         <div class="settings-buttons">
           <button id="back-to-splash-btn">
@@ -132,11 +140,11 @@ function showStoriesList(container, { onNewStory, onLoadStory }) {
         </div>
       </div>
     `;
-    
+
     // Clear current content and add the list
     container.innerHTML = '';
     container.appendChild(listContent);
-    
+
     // Handle load story button clicks
     listContent.querySelectorAll('.load-story-action').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -153,32 +161,32 @@ function showStoriesList(container, { onNewStory, onLoadStory }) {
         showCustomStoryForm(container, { onNewStory, onLoadStory }, storyId);
       });
     });
-    
+
     // Handle delete story button clicks
     listContent.querySelectorAll('.delete-story-action').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation(); // Prevent bubbling to parent which might trigger load
-        
+
         const storyId = btn.getAttribute('data-id');
         const storyTitle = storyIndex.find(s => s.id === storyId)?.title || 'this story';
-        
+
         if (confirm(`Are you sure you want to delete "${storyTitle}"? This cannot be undone.`)) {
           module.deleteStory(storyId);
-          
+
           // Refresh the list to show updated stories - re-render the whole list
           showStoriesList(container, { onNewStory, onLoadStory });
-          
+
           // Update storage info
           updateStorageInfo();
         }
       });
     });
-    
+
     // Handle back button
     listContent.querySelector("#back-to-splash-btn").addEventListener("click", () => {
       initSplash(container, { onNewStory, onLoadStory });
     });
-    
+
   }).catch(err => {
     console.error("Error loading story storage module:", err);
     alert("An error occurred while loading your stories. Please try again.");
