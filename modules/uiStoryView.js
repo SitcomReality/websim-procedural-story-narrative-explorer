@@ -4,6 +4,7 @@ import { timelineManagerInstance } from "./timelineManager.js";
 import { narrativeChoicesInstance } from "./narrativeChoices.js";
 import { createInfoPanel, getOptimalPanelPosition } from "./uiInfoPanel.js";
 import { showElementDetails } from "./elementDetails.js";
+import { CONFIG } from "../config.js";
 
 export function initStoryView() {
   const storyView = document.getElementById("story-view");
@@ -271,7 +272,7 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
           createNewTab(nextPageNumber, "Generating content...", tabsHeader, tabsContent, true);
           
           // Process the next choice recursively using the same function
-          activeTab(nextPageNumber - 1);
+          activateTab(nextPageNumber - 1);
           
           initializeNarrativeChoices(updatedChoicesContainer, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
         });
