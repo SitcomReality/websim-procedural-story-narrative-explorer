@@ -478,8 +478,11 @@ function updateElementsList() {
   });
   
   const storyElements = storyCoreInstance.getStoryElements();
+  
+  // Filter out the relationships category
+  const elementsToDisplay = Object.keys(storyElements).filter(key => key !== 'relationships');
 
-  for (let key in storyElements) {
+  for (let key of elementsToDisplay) {
     const section = document.createElement("div");
     section.className = "element-section";
     section.innerHTML = `<h3>${capitalize(key)}</h3>`;
@@ -495,6 +498,22 @@ function updateElementsList() {
       storyElements[key].forEach((item, index) => {
         const listItem = document.createElement("li");
         listItem.textContent = item.name || `${key} ${index + 1}`;
+        
+        // Add visual indicator for past or future events
+        if (key === 'events') {
+          // Check if event is from the past or predicted for future
+          const isPastEvent = item.pageIndex !== undefined && item.pageIndex < storyCoreInstance.pages.length - 1;
+          const eventClass = isPastEvent ? 'past-event-item' : 'future-event-item';
+          listItem.classList.add(eventClass);
+          
+          // Add icon indicator 
+          const iconSvg = isPastEvent ? 
+            '<svg class="event-time-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"></path><circle cx="12" cy="12" r="10"></circle></svg>' : 
+            '<svg class="event-time-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>';
+          
+          listItem.innerHTML = iconSvg + ' ' + (item.name || `${key} ${index + 1}`);
+        }
+        
         listItem.addEventListener("click", (e) => {
           showElementDetails(item, key, e);
         });

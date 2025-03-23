@@ -44,6 +44,13 @@ export class StoryCore {
           {
             role: "system",
             content: `Extract entities from the story text. 
+            Consider existing entities and avoid creating duplicates or similar entries.
+            If a character, location, or event seems similar to an existing one, use the existing name.
+            Current entities:
+            Characters: ${JSON.stringify(this.characters.map(c => c.name))}
+            Locations: ${JSON.stringify(this.locations.map(l => l.name))}
+            Events: ${JSON.stringify(this.events.map(e => e.name))}
+            
             Respond directly with JSON, following this JSON schema, and no other text.
             {
               characters: [{name: string, description: string}],
@@ -72,10 +79,17 @@ export class StoryCore {
         };
       }
       
-      // Add new entities to our tracking
+      // Add new entities to our tracking with enhanced deduplication
       if (Array.isArray(result.characters)) {
         result.characters.forEach(char => {
-          if (!this.characters.find(c => c.name === char.name)) {
+          // Check for duplicate or similar character names
+          const existingChar = this.findSimilarEntity(this.characters, char.name);
+          if (existingChar) {
+            // Update description if needed
+            if (char.description && char.description.length > existingChar.description.length) {
+              existingChar.description = char.description;
+            }
+          } else {
             this.characters.push(char);
           }
         });
@@ -83,7 +97,12 @@ export class StoryCore {
       
       if (Array.isArray(result.locations)) {
         result.locations.forEach(loc => {
-          if (!this.locations.find(l => l.name === loc.name)) {
+          const existingLoc = this.findSimilarEntity(this.locations, loc.name);
+          if (existingLoc) {
+            if (loc.description && loc.description.length > existingLoc.description.length) {
+              existingLoc.description = loc.description;
+            }
+          } else {
             this.locations.push(loc);
           }
         });
@@ -91,7 +110,12 @@ export class StoryCore {
       
       if (Array.isArray(result.events)) {
         result.events.forEach(event => {
-          if (!this.events.find(e => e.name === event.name)) {
+          const existingEvent = this.findSimilarEntity(this.events, event.name);
+          if (existingEvent) {
+            if (event.description && event.description.length > existingEvent.description.length) {
+              existingEvent.description = event.description;
+            }
+          } else {
             this.events.push(event);
           }
         });
@@ -109,6 +133,21 @@ export class StoryCore {
     }
   }
   
+  // Helper method to find similar entity names
+  findSimilarEntity(entities, name) {
+    // First check for exact match
+    let entity = entities.find(e => e.name.toLowerCase() === name.toLowerCase());
+    if (entity) return entity;
+    
+    // Check if the name contains an existing entity name or vice versa
+    entity = entities.find(e => 
+      e.name.toLowerCase().includes(name.toLowerCase()) || 
+      name.toLowerCase().includes(e.name.toLowerCase())
+    );
+    
+    return entity;
+  }
+
   // Generate relationships between characters
   async generateRelationships() {
     if (this.characters.length < 2) return;
