@@ -305,6 +305,7 @@ export function initStorySetupWizard(container, onComplete, onCancel, templateSt
         mood: storyData.customMood || storyData.mood
       };
       
+      // Create the story and setup all elements first
       createNewStory(settings);
       
       // Add characters
@@ -350,10 +351,10 @@ export function initStorySetupWizard(container, onComplete, onCancel, templateSt
       // Generate synopsis
       await synopsisManagerInstance.generateSynopsis();
       
-      // Save story data
+      // Save story data once everything is set up
       saveStory();
       
-      // Complete wizard
+      // Complete wizard and move to story view only after all generation is complete
       if (onComplete) onComplete();
       
     } catch (error) {

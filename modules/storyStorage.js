@@ -37,10 +37,6 @@ export function createNewStory(settings = {}) {
   timelineManagerInstance.initializeTimeline();
   
   console.log("New story created with settings:", storyCoreInstance.settings);
-  saveStory();
-  
-  // Update the story index
-  updateStoryIndex(storyId, storyCoreInstance.title, creationDate);
 }
 
 export function loadStory(storyId) {
@@ -106,10 +102,9 @@ export function loadStoryData(storyId) {
 export function saveStory() {
   const storyId = storyCoreInstance.id || Date.now().toString();
   
-  // If the story doesn't have an ID yet, generate one and update the index
+  // If the story doesn't have an ID yet, generate one
   if (!storyCoreInstance.id) {
     storyCoreInstance.id = storyId;
-    updateStoryIndex(storyId, storyCoreInstance.title, new Date().toISOString());
   }
   
   // Update last saved time
@@ -135,13 +130,8 @@ export function saveStory() {
   localStorage.setItem(`${STORAGE_KEY_PREFIX}${storyId}`, JSON.stringify(data));
   console.log(`Story saved with ID: ${storyId}`);
   
-  // Update title in the index if it has changed
-  const index = getStoryIndex();
-  const storyEntry = index.find(entry => entry.id === storyId);
-  if (storyEntry && storyEntry.title !== storyCoreInstance.title) {
-    storyEntry.title = storyCoreInstance.title;
-    localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(index));
-  }
+  // Update the story index AFTER successfully saving the complete story
+  updateStoryIndex(storyId, storyCoreInstance.title, storyCoreInstance.creationDate);
 }
 
 export function getStoryIndex() {
