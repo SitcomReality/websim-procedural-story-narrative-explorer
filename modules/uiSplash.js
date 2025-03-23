@@ -103,6 +103,13 @@ function showStoriesList(container, { onNewStory, onLoadStory }) {
                   </svg>
                   Load
                 </button>
+                <button class="import-to-wizard-action" data-id="${story.id}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 16v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2"/>
+                    <rect x="8" y="2" width="13" height="13" rx="2"/>
+                  </svg>
+                  Use as Template
+                </button>
                 <button class="delete-story-action" data-id="${story.id}">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
@@ -136,6 +143,14 @@ function showStoriesList(container, { onNewStory, onLoadStory }) {
         const storyId = btn.getAttribute('data-id');
         module.loadStory(storyId);
         onLoadStory();
+      });
+    });
+
+    // Handle import to wizard button clicks
+    listContent.querySelectorAll('.import-to-wizard-action').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const storyId = btn.getAttribute('data-id');
+        showCustomStoryForm(container, { onNewStory, onLoadStory }, storyId);
       });
     });
     
@@ -248,7 +263,7 @@ function showStorySettingsForm(container, { onNewStory, onLoadStory }) {
   });
 }
 
-function showCustomStoryForm(container, { onNewStory, onLoadStory }) {
+function showCustomStoryForm(container, { onNewStory, onLoadStory }, storyId = null) {
   // Clear container first
   container.innerHTML = '';
   
@@ -259,7 +274,7 @@ function showCustomStoryForm(container, { onNewStory, onLoadStory }) {
     }, () => {
       // This is the cancel callback - go back to splash
       initSplash(container, { onNewStory, onLoadStory });
-    });
+    }, storyId);
   }).catch(error => {
     console.error("Error loading story setup wizard:", error);
     // Show error and return to splash

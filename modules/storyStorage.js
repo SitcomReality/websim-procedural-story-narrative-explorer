@@ -4,14 +4,21 @@ import { synopsisManagerInstance } from "./synopsisManager.js";
 
 const STORAGE_KEY_PREFIX = "procedural_story_"; // New prefix for multiple saves
 const STORAGE_INDEX_KEY = "procedural_story_index"; // For storing list of all saves
+const CONFIG = {
+  defaultTitle: "New Story"
+};
 
 export function createNewStory(settings = {}) {
   // Generate a unique ID for the new story
   const storyId = Date.now().toString();
   const creationDate = new Date().toISOString();
   
+  // Check if a story with this title already exists and adjust title if needed
+  let storyTitle = settings.title || CONFIG.defaultTitle;
+  storyTitle = ensureUniqueStoryTitle(storyTitle);
+  
   // Initialize the story core
-  storyCoreInstance.title = settings.title || "New Story";
+  storyCoreInstance.title = storyTitle;
   storyCoreInstance.pages = [];
   storyCoreInstance.events = [];
   storyCoreInstance.locations = [];
@@ -34,47 +41,6 @@ export function createNewStory(settings = {}) {
   
   // Update the story index
   updateStoryIndex(storyId, storyCoreInstance.title, creationDate);
-}
-
-export function saveStory() {
-  const storyId = storyCoreInstance.id || Date.now().toString();
-  
-  // If the story doesn't have an ID yet, generate one and update the index
-  if (!storyCoreInstance.id) {
-    storyCoreInstance.id = storyId;
-    updateStoryIndex(storyId, storyCoreInstance.title, new Date().toISOString());
-  }
-  
-  // Update last saved time
-  storyCoreInstance.lastSaved = new Date().toISOString();
-  
-  const data = {
-    id: storyId,
-    title: storyCoreInstance.title,
-    pages: storyCoreInstance.pages,
-    events: storyCoreInstance.events,
-    locations: storyCoreInstance.locations,
-    characters: storyCoreInstance.characters,
-    settings: storyCoreInstance.settings,
-    relationships: storyCoreInstance.relationships,
-    timeline: timelineManagerInstance.timeline,
-    synopsis: synopsisManagerInstance.synopsis,
-    synopsisLastUpdated: synopsisManagerInstance.lastUpdated,
-    creationDate: storyCoreInstance.creationDate || storyCoreInstance.lastSaved,
-    lastSaved: storyCoreInstance.lastSaved
-  };
-  
-  // Save the story to its own key
-  localStorage.setItem(`${STORAGE_KEY_PREFIX}${storyId}`, JSON.stringify(data));
-  console.log(`Story saved with ID: ${storyId}`);
-  
-  // Update title in the index if it has changed
-  const index = getStoryIndex();
-  const storyEntry = index.find(entry => entry.id === storyId);
-  if (storyEntry && storyEntry.title !== storyCoreInstance.title) {
-    storyEntry.title = storyCoreInstance.title;
-    localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(index));
-  }
 }
 
 export function loadStory(storyId) {
@@ -121,6 +87,60 @@ export function loadStory(storyId) {
   } else {
     alert("Story not found. Starting a new story.");
     createNewStory();
+  }
+}
+
+export function loadStoryData(storyId) {
+  // Helper function to load story data without setting it as the current story
+  if (!storyId) return null;
+  
+  const data = localStorage.getItem(`${STORAGE_KEY_PREFIX}${storyId}`);
+  
+  if (data) {
+    return JSON.parse(data);
+  }
+  
+  return null;
+}
+
+export function saveStory() {
+  const storyId = storyCoreInstance.id || Date.now().toString();
+  
+  // If the story doesn't have an ID yet, generate one and update the index
+  if (!storyCoreInstance.id) {
+    storyCoreInstance.id = storyId;
+    updateStoryIndex(storyId, storyCoreInstance.title, new Date().toISOString());
+  }
+  
+  // Update last saved time
+  storyCoreInstance.lastSaved = new Date().toISOString();
+  
+  const data = {
+    id: storyId,
+    title: storyCoreInstance.title,
+    pages: storyCoreInstance.pages,
+    events: storyCoreInstance.events,
+    locations: storyCoreInstance.locations,
+    characters: storyCoreInstance.characters,
+    settings: storyCoreInstance.settings,
+    relationships: storyCoreInstance.relationships,
+    timeline: timelineManagerInstance.timeline,
+    synopsis: synopsisManagerInstance.synopsis,
+    synopsisLastUpdated: synopsisManagerInstance.lastUpdated,
+    creationDate: storyCoreInstance.creationDate || storyCoreInstance.lastSaved,
+    lastSaved: storyCoreInstance.lastSaved
+  };
+  
+  // Save the story to its own key
+  localStorage.setItem(`${STORAGE_KEY_PREFIX}${storyId}`, JSON.stringify(data));
+  console.log(`Story saved with ID: ${storyId}`);
+  
+  // Update title in the index if it has changed
+  const index = getStoryIndex();
+  const storyEntry = index.find(entry => entry.id === storyId);
+  if (storyEntry && storyEntry.title !== storyCoreInstance.title) {
+    storyEntry.title = storyCoreInstance.title;
+    localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(index));
   }
 }
 
@@ -211,6 +231,44 @@ export function calculateStorageUsage() {
       percentage: 0,
       error: e.message
     };
+  }
+}
+
+function ensureUniqueStoryTitle(title) {
+  const index = getStoryIndex();
+  const existingTitles = index.map(entry => entry.title);
+  
+  // If title doesn't exist, return it unchanged
+  if (!existingTitles.includes(title)) {
+    return title;
+  }
+  
+  // Check if it already has a version number
+  const versionMatch = title.match(/ v(\d+)$/);
+  if (versionMatch) {
+    // Try incrementing the version number until we find an unused title
+    let version = parseInt(versionMatch[1], 10);
+    let baseTitle = title.replace(/ v\d+$/, '');
+    let newTitle;
+    
+    do {
+      version++;
+      newTitle = `${baseTitle} v${version}`;
+    } while (existingTitles.includes(newTitle));
+    
+    return newTitle;
+  } else {
+    // Add v2 to the title
+    let version = 2;
+    let newTitle = `${title} v${version}`;
+    
+    // Keep incrementing until we find an unused version
+    while (existingTitles.includes(newTitle)) {
+      version++;
+      newTitle = `${title} v${version}`;
+    }
+    
+    return newTitle;
   }
 }
 

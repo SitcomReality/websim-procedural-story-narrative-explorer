@@ -110,25 +110,34 @@
   display: flex;
   justify-content: space-between;
   margin-top: 15px;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
 .story-actions button {
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   font-size: 0.9rem;
 }
 
 .load-story-action {
   background-color: var(--color-primary);
   flex: 1;
-  margin-right: 10px;
+  min-width: 80px;
+}
+
+.import-to-wizard-action {
+  background-color: var(--color-accent);
+  flex: 2;
+  min-width: 130px;
 }
 
 .delete-story-action {
   background-color: #d32f2f;
   color: white;
+  min-width: 80px;
 }
 
 .delete-story-action:hover {

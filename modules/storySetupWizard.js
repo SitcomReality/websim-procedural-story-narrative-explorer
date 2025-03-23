@@ -4,11 +4,11 @@
  */
 import { storyCoreInstance } from "./storyCore.js";
 import { CONFIG } from "../config.js";
-import { createNewStory, saveStory } from "./storyStorage.js";
+import { createNewStory, saveStory, loadStoryData } from "./storyStorage.js";
 import { timelineManagerInstance } from "./timelineManager.js";
 import { synopsisManagerInstance } from "./synopsisManager.js";
 
-export function initStorySetupWizard(container, onComplete, onCancel) {
+export function initStorySetupWizard(container, onComplete, onCancel, templateStoryId = null) {
   const steps = [
     {
       title: "Story Basics",
@@ -97,6 +97,11 @@ export function initStorySetupWizard(container, onComplete, onCancel) {
     relationships: [],
     finaleEvent: null
   };
+
+  // If a template story ID was provided, load and populate the storyData
+  if (templateStoryId) {
+    loadTemplateStory(templateStoryId, storyData);
+  }
 
   const wizardContent = container.querySelector('.wizard-content');
   const prevButton = container.querySelector('#prev-step');
@@ -416,6 +421,90 @@ export function initStorySetupWizard(container, onComplete, onCancel) {
       if (onCancel) onCancel();
     }
   });
+
+  // Function to load template story data
+  async function loadTemplateStory(storyId, storyData) {
+    try {
+      showLoadingState(container, "Loading template story...");
+      
+      const templateData = await loadStoryData(storyId);
+      
+      if (templateData) {
+        // Update the title to indicate it's a new version
+        storyData.title = generateNewVersionTitle(templateData.title);
+        
+        // Copy genre, setting, mood
+        storyData.genre = templateData.settings?.genre || CONFIG.initialSettings.genre;
+        storyData.setting = templateData.settings?.setting || CONFIG.initialSettings.setting;
+        storyData.mood = templateData.settings?.mood || CONFIG.initialSettings.mood;
+        
+        // Create introduction from the most recent page
+        if (templateData.pages && templateData.pages.length > 0) {
+          storyData.introduction = templateData.pages[templateData.pages.length - 1];
+        }
+        
+        // Copy characters
+        if (templateData.characters && templateData.characters.length > 0) {
+          storyData.characters = [...templateData.characters];
+        }
+        
+        // Copy locations
+        if (templateData.locations && templateData.locations.length > 0) {
+          storyData.locations = [...templateData.locations];
+        }
+        
+        // Copy past events
+        if (templateData.events && templateData.events.length > 0) {
+          storyData.pastEvents = [...templateData.events];
+        }
+        
+        // Copy relationships
+        if (templateData.relationships && templateData.relationships.length > 0) {
+          storyData.relationships = [...templateData.relationships];
+        }
+        
+        // Copy finale if exists
+        if (templateData.finaleEvent) {
+          storyData.finaleEvent = {...templateData.finaleEvent};
+        }
+        
+        // Remove loading state
+        const loadingEl = container.querySelector('.wizard-loading');
+        if (loadingEl) loadingEl.remove();
+        
+        const wizardEl = container.querySelector('.setup-wizard');
+        if (wizardEl) wizardEl.style.opacity = '1';
+      }
+    } catch (error) {
+      console.error("Error loading template story:", error);
+      showErrorState(container, "Failed to load template story. Starting with default values.");
+      
+      // After a short delay, remove the error
+      setTimeout(() => {
+        const errorEl = container.querySelector('.wizard-error');
+        if (errorEl) errorEl.remove();
+        
+        const wizardEl = container.querySelector('.setup-wizard');
+        if (wizardEl) wizardEl.style.opacity = '1';
+      }, 3000);
+    }
+  }
+  
+  // Generate a new version title to avoid overwriting
+  function generateNewVersionTitle(originalTitle) {
+    if (!originalTitle) return CONFIG.defaultTitle;
+    
+    // Check if it ends with a version number like " v2"
+    const versionMatch = originalTitle.match(/ v(\d+)$/);
+    if (versionMatch) {
+      // Increment the version number
+      const versionNum = parseInt(versionMatch[1], 10);
+      return originalTitle.replace(/ v\d+$/, ` v${versionNum + 1}`);
+    } else {
+      // Add v2 to the title
+      return `${originalTitle} v2`;
+    }
+  }
 }
 
 // STEP 1: Basic story settings
