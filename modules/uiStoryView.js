@@ -3,6 +3,7 @@ import { saveStory } from "./storyStorage.js";
 import { timelineManagerInstance } from "./timelineManager.js";
 import { narrativeChoicesInstance } from "./narrativeChoices.js";
 import { createInfoPanel, getOptimalPanelPosition } from "./uiInfoPanel.js";
+import { showElementDetails } from "./elementDetails.js";
 
 export function initStoryView() {
   const storyView = document.getElementById("story-view");
@@ -401,8 +402,8 @@ function updateElementsList() {
       storyElements[key].forEach((item, index) => {
         const listItem = document.createElement("li");
         listItem.textContent = item.name || `${key} ${index + 1}`;
-        listItem.addEventListener("click", () => {
-          showElementDetails(item, key);
+        listItem.addEventListener("click", (e) => {
+          showElementDetails(item, key, e);
         });
         list.appendChild(listItem);
       });
@@ -415,58 +416,4 @@ function updateElementsList() {
 
 function capitalize(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-function showElementDetails(item, elementType) {
-  console.log("showElementDetails called with:", item, elementType);
-  console.log("Event object:", event);
-  
-  // Import the enhanced info panel dynamically to avoid circular dependencies
-  import("./infoPanel.js").then(module => {
-    try {
-      // Create tooltip panel title
-      const title = `${elementType === "characters" ? "Character" : elementType === "locations" ? "Location" : "Event"}: ${item.name}`;
-      console.log("Panel title:", title);
-      
-      // Create content
-      let content = `<p>${item.description || "No description available."}</p>`;
-      
-      // For characters, show their relationships
-      if (elementType === "characters") {
-        const relationships = storyCoreInstance.getCharacterRelationships(item.name);
-        console.log("Character relationships:", relationships);
-        if (relationships.length > 0) {
-          content += `<h5>Relationships:</h5><div class="relationships">`;
-          relationships.forEach(rel => {
-            const otherCharacter = rel.character1 === item.name ? rel.character2 : rel.character1;
-            content += `
-              <div class="relationship-item">
-                <strong>${otherCharacter}</strong>: ${rel.relationship}
-                <p>${rel.description}</p>
-              </div>
-            `;
-          });
-          content += `</div>`;
-        }
-      }
-      
-      console.log("Panel content:", content);
-      
-      // Create the panel at a position near the clicked element
-      const position = { x: event.clientX + 10, y: event.clientY + 10 };
-      console.log("Panel position:", position);
-      
-      try {
-        // Use the enhanced info panel instead of the regular one
-        const panel = module.createEnhancedInfoPanel(title, content, position);
-        console.log("Info panel created successfully:", panel);
-      } catch (error) {
-        console.error("Error creating info panel:", error);
-      }
-    } catch (error) {
-      console.error("Error in showElementDetails:", error);
-    }
-  }).catch(error => {
-    console.error("Error importing infoPanel module:", error);
-  });
 }

@@ -36,13 +36,19 @@ export function createEnhancedInfoPanel(title, content, position) {
   panel.style.position = 'fixed';
   
   if (position) {
+    // Set x/y position directly (fixing prior issue with undefined position properties)
     if (position.x !== undefined) panel.style.left = `${position.x}px`;
     if (position.y !== undefined) panel.style.top = `${position.y}px`;
     if (position.right !== undefined) panel.style.right = `${position.right}px`;
     if (position.bottom !== undefined) panel.style.bottom = `${position.bottom}px`;
+  } else {
+    // Default center position if no position provided
+    panel.style.left = '50%';
+    panel.style.top = '50%';
+    panel.style.transform = 'translate(-50%, -50%)';
   }
   
-  // Add to the document body explicitly
+  // Ensure we're attaching to document.body
   try {
     document.body.appendChild(panel);
     console.log("Panel added to body:", panel);
