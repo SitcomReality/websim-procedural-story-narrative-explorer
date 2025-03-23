@@ -414,11 +414,17 @@ function observeFinaleVisibility(container, finaleEl) {
     const finaleRect = finaleEl.getBoundingClientRect();
     
     // If finale is to the right of the visible area
-    if (finaleRect.left > timelineRect.right - 20) {
-      finaleEl.style.position = 'absolute';
-      finaleEl.style.right = '0';
-      finaleEl.style.top = '0';
+    if (finaleRect.left > timelineRect.right - 50) {
       finaleEl.classList.add('fixed-finale');
+      
+      // Position relative to the timeline container wrapper to ensure proper vertical alignment
+      const wrapper = container.closest('.timeline-container-wrapper');
+      if (wrapper) {
+        const wrapperRect = wrapper.getBoundingClientRect();
+        // Vertically center the finale element
+        const topPosition = wrapperRect.top + (timelineContainer.offsetHeight / 2) - (finaleEl.offsetHeight / 2);
+        finaleEl.style.top = `${topPosition}px`;
+      }
     } else {
       // Reset position when scrolled into view
       if (finaleEl.classList.contains('fixed-finale')) {
@@ -461,12 +467,18 @@ function observeFinaleVisibility(container, finaleEl) {
     });
   }, {
     root: timelineContainer,
-    threshold: 0.5
+    threshold: 0.1 // Lower threshold to catch it earlier
   });
   
-  observer.observe(finaleEl);
+  if (finaleEl) {
+    observer.observe(finaleEl);
+  }
   
   // Also check when scrolling or resizing the timeline container
   timelineContainer.addEventListener('scroll', checkFinaleVisibility);
   window.addEventListener('resize', checkFinaleVisibility);
+  
+  // Check again after a short delay to ensure everything is properly laid out
+  setTimeout(checkFinaleVisibility, 500);
+  setTimeout(checkFinaleVisibility, 1000);
 }
