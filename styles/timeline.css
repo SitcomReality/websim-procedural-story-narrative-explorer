@@ -9,45 +9,51 @@
 }
 
 .timeline-title {
+  position: absolute;
+  z-index: 0;
+  left: 10px;
+  top: 5px;
   font-size: 1.3rem;
   color: var(--color-primary);
   margin-bottom: 5px;
   border-bottom: 1px solid var(--color-border);
   padding-bottom: 5px;
-  position: absolute;
-  z-index: 0;
-  left: 10px;
   opacity: 0.9;
 }
 
 .timeline-container {
-  display: flex;
   position: relative;
   min-height: 120px;
-  overflow-x: auto;
   padding: 0 0 15px 0;
-  justify-content: center;
   color: var(--color-ui-text);
+  overflow: hidden;
+}
+
+.timeline-track {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding-top: 40px;
+  overflow-x: auto;
+  position: relative;
 }
 
 .timeline-past, 
 .timeline-future {
   display: flex;
-  flex: 1;
+  align-items: center;
+  min-width: auto;
 }
 
 .timeline-past {
   justify-content: flex-end;
   padding-right: 5px;
-  flex-basis: 50%;
-  min-width: max-content;
 }
 
 .timeline-future {
   justify-content: flex-start;
   padding-left: 5px;
-  flex-basis: 50%;
-  min-width: max-content;
 }
 
 .timeline-present {
@@ -57,6 +63,14 @@
   padding: 0 10px;
   position: relative;
   z-index: 2;
+  flex-shrink: 0;
+}
+
+.timeline-spacer {
+  width: 100px;
+  height: 1px;
+  visibility: hidden;
+  margin: 0 6px;
 }
 
 .timeline-event {
@@ -68,11 +82,12 @@
   max-width: 140px;
   min-width: 90px;
   align-self: flex-start;
+  flex-shrink: 0;
 }
 
 .timeline-point {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background-color: var(--color-primary);
   border: 2px solid var(--color-bg);
@@ -80,19 +95,19 @@
 }
 
 .present-point {
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   background-color: var(--color-accent);
 }
 
 .timeline-content {
   text-align: center;
-  padding: 6px;
+  padding: 4px;
   border-radius: 6px;
   background-color: var(--color-bg);
-  margin-top: 8px;
+  margin-top: 6px;
   box-shadow: 0 2px 5px var(--color-shadow);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   cursor: pointer;
   position: relative;
   color: var(--color-ui-text);
@@ -223,9 +238,9 @@
 }
 
 .finale-event.fixed-finale {
-  position: fixed;
-  right: 20px;
-  top: auto;
+  position: absolute;
+  right: 0;
+  top: 40px;
   z-index: 10;
   margin-left: 0;
   background-color: var(--color-bg-secondary);

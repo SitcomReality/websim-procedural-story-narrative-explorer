@@ -22,11 +22,13 @@ export function renderTimeline(timelineData, container) {
     </button>
     <div class="timeline-container">
       <h3 class="timeline-title">Story Timeline</h3>
-      <div class="timeline-past"></div>
-      <div class="timeline-present"></div>
-      <div class="timeline-future"></div>
-      ${CONFIG.timelineSettings.enableFinaleEvent && timelineData.finale ? 
-        `<div class="timeline-finale"></div>` : ''}
+      <div class="timeline-track">
+        <div class="timeline-past"></div>
+        <div class="timeline-present"></div>
+        <div class="timeline-future"></div>
+        ${CONFIG.timelineSettings.enableFinaleEvent && timelineData.finale ? 
+          `<div class="timeline-finale"></div>` : ''}
+      </div>
     </div>
   `;
   
@@ -49,6 +51,9 @@ export function renderTimeline(timelineData, container) {
     renderFinaleEvent(timelineData.finale, finaleContainer);
   }
   
+  // Add empty spacers if needed to balance the timeline
+  balanceTimelineLayout(pastContainer, futureContainer, container);
+  
   // Modify the click handlers for timeline content
   setupTimelineClickHandlers(container, timelineData);
   
@@ -65,6 +70,37 @@ export function renderTimeline(timelineData, container) {
       });
     }
   });
+}
+
+// New function to balance timeline layout
+function balanceTimelineLayout(pastContainer, futureContainer, container) {
+  const pastCount = pastContainer.children.length;
+  const futureCount = futureContainer.children.length;
+  
+  if (pastCount === 0 && futureCount === 0) {
+    // If both empty, do nothing - the present will be centered naturally
+    return;
+  }
+  
+  // Calculate how many spacers we need for balance
+  const maxCount = Math.max(pastCount, futureCount);
+  if (pastCount < maxCount) {
+    // Add spacers to beginning of past section
+    for (let i = 0; i < maxCount - pastCount; i++) {
+      const spacer = document.createElement('div');
+      spacer.className = 'timeline-spacer';
+      pastContainer.insertBefore(spacer, pastContainer.firstChild);
+    }
+  }
+  
+  if (futureCount < maxCount) {
+    // Add spacers to end of future section
+    for (let i = 0; i < maxCount - futureCount; i++) {
+      const spacer = document.createElement('div');
+      spacer.className = 'timeline-spacer';
+      futureContainer.appendChild(spacer);
+    }
+  }
 }
 
 // Render past events
@@ -339,6 +375,73 @@ function showFinaleEventDetails(finaleEvent, clickEvent) {
   
   // Create the panel with content and position
   createEnhancedInfoPanel(title, content, position);
+}
+
+// Modify the setupFinaleVisibility function to be more stable
+function setupFinaleVisibility(finaleContainer, finaleEl) {
+  // Early return if container or finaleEl is null/undefined
+  if (!finaleContainer || !finaleEl) return;
+  
+  const timelineContainer = finaleContainer.closest('.timeline-container');
+  if (!timelineContainer) return;
+  
+  // Use a more controlled approach to finale positioning
+  let isFixed = false;
+  let checkTimer = null;
+  
+  // Single function to handle all visibility checks and updates
+  const updateFinalePosition = () => {
+    if (!document.body.contains(finaleEl)) return;
+    
+    const containerRect = timelineContainer.getBoundingClientRect();
+    const finaleRect = finaleEl.getBoundingClientRect();
+    
+    // Determine if finale should be fixed
+    const shouldBeFixed = finaleRect.right > containerRect.right - 50;
+    
+    // Only update DOM if state changed
+    if (shouldBeFixed !== isFixed) {
+      isFixed = shouldBeFixed;
+      
+      if (shouldBeFixed) {
+        finaleEl.classList.add('fixed-finale');
+      } else {
+        finaleEl.classList.remove('fixed-finale');
+      }
+    }
+  };
+  
+  // Initial check after layout settles
+  checkTimer = setTimeout(updateFinalePosition, 500);
+  
+  // Throttled scroll handler
+  let scrolling = false;
+  timelineContainer.addEventListener('scroll', () => {
+    if (!scrolling) {
+      scrolling = true;
+      requestAnimationFrame(() => {
+        updateFinalePosition();
+        scrolling = false;
+      });
+    }
+  });
+  
+  // Window resize with throttling
+  let resizing = false;
+  window.addEventListener('resize', () => {
+    if (!resizing) {
+      resizing = true;
+      requestAnimationFrame(() => {
+        updateFinalePosition();
+        resizing = false;
+      });
+    }
+  });
+  
+  // Cleanup function
+  return () => {
+    clearTimeout(checkTimer);
+  };
 }
 
 // Setup timeline resize handler

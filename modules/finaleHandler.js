@@ -12,112 +12,73 @@ export function setupFinaleVisibility(container, finaleEl) {
   if (!timelineContainer) return;
   
   // Initialize state
-  let checkingVisibility = false;
-  let visibilityTimeout = null;
-  let lastState = null;
+  let isFixed = false;
+  let positionTimer = null;
   
   // Check if finale is out of view and fix it if needed
-  function checkFinaleVisibility() {
-    // Prevent re-entry while already checking
-    if (checkingVisibility) return;
-    checkingVisibility = true;
-    
+  function updateFinalePosition() {
     // Skip if finaleEl is no longer in the DOM
-    if (!finaleEl || !document.body.contains(finaleEl)) {
-      checkingVisibility = false;
-      return;
-    }
+    if (!finaleEl || !document.body.contains(finaleEl)) return;
     
     const timelineRect = timelineContainer.getBoundingClientRect();
     const finaleRect = finaleEl.getBoundingClientRect();
     
-    // If finale is to the right of the visible area
-    const isOffscreen = finaleRect.left > timelineRect.right - 150;
-    const currentState = isOffscreen ? 'fixed' : 'normal';
+    // Determine if finale should be fixed
+    const shouldBeFixed = finaleRect.right > timelineRect.right - 50;
     
-    // Only make DOM changes if state changed
-    if (currentState !== lastState) {
-      if (isOffscreen) {
+    // Only update DOM if state changed
+    if (shouldBeFixed !== isFixed) {
+      isFixed = shouldBeFixed;
+      
+      if (shouldBeFixed) {
         finaleEl.classList.add('fixed-finale');
       } else {
         // Reset position when scrolled into view
         finaleEl.classList.remove('fixed-finale');
       }
-      lastState = currentState;
     }
-    
-    checkingVisibility = false;
   }
   
-  // Initial check with a delay to prevent layout thrashing
-  visibilityTimeout = setTimeout(() => {
-    checkFinaleVisibility();
-    // Second check after layout stabilizes
-    setTimeout(checkFinaleVisibility, 500);
-  }, 300);
+  // Initial check after layout stabilizes
+  positionTimer = setTimeout(() => {
+    updateFinalePosition();
+    // Second check after a bit more time
+    setTimeout(updateFinalePosition, 1000);
+  }, 500);
   
-  // Set up mutation observer with a debounce mechanism
-  let debounceTimer;
-  const timelineObserver = new MutationObserver(() => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(checkFinaleVisibility, 200);
-  });
+  // Use more efficient event listeners with throttling
+  let scrolling = false;
+  const trackElement = timelineContainer.querySelector('.timeline-track');
   
-  timelineObserver.observe(timelineContainer, {
-    childList: true,
-    subtree: false,  // Reduced depth to improve performance
-    attributes: false // Don't watch attributes to reduce callbacks
-  });
-  
-  // Use a less aggressive intersection observer approach
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.target === finaleEl) {
+  if (trackElement) {
+    trackElement.addEventListener('scroll', () => {
+      if (!scrolling) {
+        scrolling = true;
         requestAnimationFrame(() => {
-          if (!checkingVisibility) checkFinaleVisibility();
+          updateFinalePosition();
+          scrolling = false;
         });
       }
     });
-  }, {
-    threshold: [0.1, 0.5], // Check at multiple thresholds for better stability
-    root: timelineContainer
-  });
+  }
   
-  observer.observe(finaleEl);
-  
-  // Use more efficient event listeners
-  let scrollTimer;
-  timelineContainer.addEventListener('scroll', () => {
-    clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(checkFinaleVisibility, 100);
-  });
-  
-  // Track window resize with less frequency for stability
-  let resizeTimer;
+  // Handle window resize with throttling
+  let resizing = false;
   const resizeHandler = () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      // Force position recalculation on resize
-      lastState = null;
-      checkFinaleVisibility();
-      // Double-check after layout settles
-      setTimeout(checkFinaleVisibility, 300);
-    }, 200);
+    if (!resizing) {
+      resizing = true;
+      requestAnimationFrame(() => {
+        updateFinalePosition();
+        resizing = false;
+      });
+    }
   };
   
   window.addEventListener('resize', resizeHandler);
   
-  // Clean up function for when component is removed
-  const cleanup = () => {
-    clearTimeout(visibilityTimeout);
-    clearTimeout(debounceTimer);
-    clearTimeout(scrollTimer);
-    clearTimeout(resizeTimer);
-    timelineObserver.disconnect();
-    observer.disconnect();
+  // Clean up function
+  return () => {
+    clearTimeout(positionTimer);
     window.removeEventListener('resize', resizeHandler);
   };
-  
-  // Return cleanup function for potential future use
-  return cleanup;
 }
