@@ -17,5 +17,11 @@ body.dark-mode {
   --color-shadow: rgba(0, 0, 0, 0.3);
   --color-splash-gradient-start: #282c34;
   --color-splash-gradient-end: #1f232b;
+  
+  /* UI text colors for dark mode */
+  --color-ui-text: #9a9ea8;
+  --color-ui-text-muted: #778096;
+  --color-scrollbar: #3e4451;
+  --color-scrollbar-hover: #4a5266;
 }
 

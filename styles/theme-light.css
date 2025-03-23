@@ -17,5 +17,11 @@ body {
   --color-shadow: rgba(0, 0, 0, 0.1);
   --color-splash-gradient-start: #f5f8ff;
   --color-splash-gradient-end: #eae8f7;
+  
+  /* UI text colors for light mode */
+  --color-ui-text: #666666;
+  --color-ui-text-muted: #888888;
+  --color-scrollbar: #d4d4d4;
+  --color-scrollbar-hover: #c0c0c0;
 }
 
