@@ -252,7 +252,6 @@ export class NarrativeChoices {
       
       // Mouse events for showing details
       choiceBtn.addEventListener("mouseenter", () => {
-        detailsContainer.style.display = "block";
         detailsContainer.querySelector(".choice-details-title").textContent = choice.choice;
         detailsContainer.querySelector(".choice-details-effect").textContent = choice.effect || "";
         
@@ -274,10 +273,12 @@ export class NarrativeChoices {
     // Add the details container at the end
     container.appendChild(detailsContainer);
     
-    // Hide details when mouse leaves the choice container
-    container.addEventListener("mouseleave", () => {
-      detailsContainer.style.display = "none";
-    });
+    // Set initial empty state text if no choices have been hovered
+    if (this.currentChoices.length > 0) {
+      detailsContainer.querySelector(".choice-details-title").textContent = "Hover over a choice to see details";
+    } else {
+      detailsContainer.querySelector(".choice-details-title").textContent = "No choices available";
+    }
   }
 }
 

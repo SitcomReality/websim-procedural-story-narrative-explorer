@@ -190,7 +190,6 @@
   border-radius: 6px;
   border-left: 3px solid var(--color-primary);
   color: var(--color-text);
-  display: none;
   text-align: left;
   line-height: 1.5;
 }
