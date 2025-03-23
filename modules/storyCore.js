@@ -207,13 +207,16 @@ Continue the story with a compelling new page that advances the narrative. Intro
       
       const newPage = completion.content;
       
+      // Add the page to story BEFORE extracting entities
+      this.addPage(newPage);
+      
       // Extract entities from the new content
       await this.extractEntities(newPage);
       
       return newPage;
     } catch (error) {
       console.error("Error generating next page:", error);
-      return "The narrative continues, but the words seem to fade in and out of focus...";
+      throw new Error(`Failed to generate story: ${error.message}`);
     }
   }
 

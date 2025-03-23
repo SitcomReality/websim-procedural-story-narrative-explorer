@@ -134,7 +134,7 @@ export class NarrativeChoices {
       return newPage;
     } catch (error) {
       console.error("Error generating page from choice:", error);
-      return "The path forward seems unclear, but the story must continue...";
+      throw new Error(`Failed to generate story: ${error.message}`);
     }
   }
   
