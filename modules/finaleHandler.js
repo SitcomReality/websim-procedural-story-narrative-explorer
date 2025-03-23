@@ -11,27 +11,50 @@ export function setupFinaleVisibility(container, finaleEl) {
   const timelineContainer = container.querySelector('.timeline-container');
   if (!timelineContainer) return;
   
+  // Initialize state
+  let checkingVisibility = false;
+  let visibilityTimeout = null;
+  let lastState = null;
+  
   // Check if finale is out of view and fix it if needed
   function checkFinaleVisibility() {
+    // Prevent re-entry while already checking
+    if (checkingVisibility) return;
+    checkingVisibility = true;
+    
     // Skip if finaleEl is no longer in the DOM
-    if (!finaleEl || !document.body.contains(finaleEl)) return;
+    if (!finaleEl || !document.body.contains(finaleEl)) {
+      checkingVisibility = false;
+      return;
+    }
     
     const timelineRect = timelineContainer.getBoundingClientRect();
     const finaleRect = finaleEl.getBoundingClientRect();
     
     // If finale is to the right of the visible area
-    if (finaleRect.left > timelineRect.right - 150) {
-      finaleEl.classList.add('fixed-finale');
-    } else {
-      // Reset position when scrolled into view
-      if (finaleEl.classList.contains('fixed-finale')) {
+    const isOffscreen = finaleRect.left > timelineRect.right - 150;
+    const currentState = isOffscreen ? 'fixed' : 'normal';
+    
+    // Only make DOM changes if state changed
+    if (currentState !== lastState) {
+      if (isOffscreen) {
+        finaleEl.classList.add('fixed-finale');
+      } else {
+        // Reset position when scrolled into view
         finaleEl.classList.remove('fixed-finale');
       }
+      lastState = currentState;
     }
+    
+    checkingVisibility = false;
   }
   
   // Initial check with a delay to prevent layout thrashing
-  setTimeout(checkFinaleVisibility, 300);
+  visibilityTimeout = setTimeout(() => {
+    checkFinaleVisibility();
+    // Second check after layout stabilizes
+    setTimeout(checkFinaleVisibility, 500);
+  }, 300);
   
   // Set up mutation observer with a debounce mechanism
   let debounceTimer;
@@ -49,14 +72,14 @@ export function setupFinaleVisibility(container, finaleEl) {
   // Use a less aggressive intersection observer approach
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (!entry.isIntersecting) {
-        requestAnimationFrame(checkFinaleVisibility);
-      } else if (entry.intersectionRatio > 0.5) {
-        finaleEl.classList.remove('fixed-finale');
+      if (entry.target === finaleEl) {
+        requestAnimationFrame(() => {
+          if (!checkingVisibility) checkFinaleVisibility();
+        });
       }
     });
   }, {
-    threshold: [0.5], // Only check at 50% visibility
+    threshold: [0.1, 0.5], // Check at multiple thresholds for better stability
     root: timelineContainer
   });
   
@@ -69,9 +92,32 @@ export function setupFinaleVisibility(container, finaleEl) {
     scrollTimer = setTimeout(checkFinaleVisibility, 100);
   });
   
+  // Track window resize with less frequency for stability
   let resizeTimer;
-  window.addEventListener('resize', () => {
+  const resizeHandler = () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(checkFinaleVisibility, 200);
-  });
+    resizeTimer = setTimeout(() => {
+      // Force position recalculation on resize
+      lastState = null;
+      checkFinaleVisibility();
+      // Double-check after layout settles
+      setTimeout(checkFinaleVisibility, 300);
+    }, 200);
+  };
+  
+  window.addEventListener('resize', resizeHandler);
+  
+  // Clean up function for when component is removed
+  const cleanup = () => {
+    clearTimeout(visibilityTimeout);
+    clearTimeout(debounceTimer);
+    clearTimeout(scrollTimer);
+    clearTimeout(resizeTimer);
+    timelineObserver.disconnect();
+    observer.disconnect();
+    window.removeEventListener('resize', resizeHandler);
+  };
+  
+  // Return cleanup function for potential future use
+  return cleanup;
 }
