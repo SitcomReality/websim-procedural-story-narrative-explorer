@@ -425,17 +425,19 @@ function setupElementsPanelResize(elementsPanel, resizeHandle) {
   }
   
   function onMouseMove(e) {
-    const newWidth = startWidth - (e.clientX - startX);
+    const newWidth = startWidth + (startX - e.clientX); 
     console.log("Resize move:", { 
       startX, 
       currentX: e.clientX, 
       startWidth, 
       calculatedWidth: newWidth,
-      delta: e.clientX - startX 
+      delta: startX - e.clientX, 
+      actualCurrentWidth: parseInt(document.defaultView.getComputedStyle(elementsPanel).width, 10) 
     });
     
     if (newWidth > 100 && newWidth < window.innerWidth / 2) {
       elementsPanel.style.width = `${newWidth}px`;
+      elementsPanel.offsetWidth;
     }
   }
   
