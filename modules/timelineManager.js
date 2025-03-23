@@ -374,11 +374,10 @@ export class TimelineManager {
         }
       }
       
-      // Get optimal position based on the click target
-      const rect = clickEvent.target.getBoundingClientRect();
+      // Get position based on the click event
       const position = {
-        left: rect.left,
-        bottom: window.innerHeight - rect.top + 10
+        x: clickEvent.clientX,
+        y: clickEvent.clientY
       };
       
       // Create the panel with content and position using the enhanced version

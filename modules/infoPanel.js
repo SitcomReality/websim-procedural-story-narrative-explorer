@@ -36,8 +36,16 @@ export function createEnhancedInfoPanel(title, content, position) {
   panel.style.position = 'fixed';
   
   if (position) {
-    // Set x/y position directly (fixing prior issue with undefined position properties)
-    if (position.x !== undefined) panel.style.left = `${position.x}px`;
+    // Set position relative to the clicked element
+    if (position.x !== undefined) {
+      // Check if panel would go off-screen to the right
+      const rightEdge = position.x + 450; // Use our max-width
+      if (rightEdge > window.innerWidth) {
+        panel.style.left = `${Math.max(10, window.innerWidth - 460)}px`; // Keep 10px margin
+      } else {
+        panel.style.left = `${position.x}px`;
+      }
+    }
     if (position.y !== undefined) panel.style.top = `${position.y}px`;
     if (position.right !== undefined) panel.style.right = `${position.right}px`;
     if (position.bottom !== undefined) panel.style.bottom = `${position.bottom}px`;

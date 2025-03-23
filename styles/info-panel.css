@@ -6,9 +6,11 @@
   border-radius: 6px;
   box-shadow: 0 5px 15px var(--color-shadow);
   padding: 15px;
-  max-width: 350px;
+  max-width: 450px;
+  width: 100%;
   z-index: 1000;
   animation: fadeIn 0.2s ease;
+  color: var(--color-text);
 }
 
 .info-panel h4 {
