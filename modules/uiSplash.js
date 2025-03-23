@@ -25,7 +25,7 @@ export function initSplash(container, { onNewStory, onLoadStory }) {
   `;
 
   container.querySelector("#new-story-btn").addEventListener("click", () => {
-    showStorySettingsForm(container, onNewStory);
+    showStorySettingsForm(container, { onNewStory, onLoadStory });
   });
   
   container.querySelector("#load-story-btn").addEventListener("click", () => {
@@ -40,7 +40,7 @@ export function initSplash(container, { onNewStory, onLoadStory }) {
   });
 }
 
-function showStorySettingsForm(container, onSubmit) {
+function showStorySettingsForm(container, { onNewStory, onLoadStory }) {
   // Clear container and add a form for configuring the new story
   const formContent = document.createElement("div");
   formContent.innerHTML = `
@@ -109,12 +109,12 @@ function showStorySettingsForm(container, onSubmit) {
       mood: document.getElementById("story-mood").value
     };
     
-    onSubmit(settings);
+    onNewStory(settings);
   });
   
   // Handle back button
   document.getElementById("back-to-splash-btn").addEventListener("click", () => {
-    initSplash(container, { onNewStory, onLoadStory: () => {} });
+    initSplash(container, { onNewStory, onLoadStory });
   });
 }
 
