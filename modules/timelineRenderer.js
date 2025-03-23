@@ -399,10 +399,17 @@ function setupTimelineResize(container) {
 
 // Ensure finale is always visible at the right edge
 function observeFinaleVisibility(container, finaleEl) {
+  // Early return if container or finaleEl is null/undefined
+  if (!container || !finaleEl) return;
+  
   const timelineContainer = container.querySelector('.timeline-container');
+  if (!timelineContainer) return;
   
   // Check if finale is out of view and fix it if needed
   function checkFinaleVisibility() {
+    // Skip if finaleEl is no longer in the DOM
+    if (!finaleEl || !document.body.contains(finaleEl)) return;
+    
     const timelineRect = timelineContainer.getBoundingClientRect();
     const finaleRect = finaleEl.getBoundingClientRect();
     
@@ -433,10 +440,12 @@ function observeFinaleVisibility(container, finaleEl) {
         checkFinaleVisibility();
       } else {
         // Reset position when scrolled into view
-        finaleEl.style.position = '';
-        finaleEl.style.right = '';
-        finaleEl.style.top = '';
-        finaleEl.classList.remove('fixed-finale');
+        if (finaleEl && document.body.contains(finaleEl)) {
+          finaleEl.style.position = '';
+          finaleEl.style.right = '';
+          finaleEl.style.top = '';
+          finaleEl.classList.remove('fixed-finale');
+        }
       }
     });
   }, {
