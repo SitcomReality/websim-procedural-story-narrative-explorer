@@ -82,9 +82,11 @@ export function initStoryView() {
       }
     }
   } else {
-    // Only create one initial empty tab for new stories
-    const { tabPane, choicesContainer } = createNewTab(1, "Your story is about to begin. Click the button below to start your journey...", tabsHeader, tabsContent, true);
-    activateTab(0);
+    // Create a prologue tab for new stories
+    const { tabPane, choicesContainer } = createNewTab("Prologue", "Your story is about to begin. Click the button below to start your journey...", tabsHeader, tabsContent, true);
+    tabPane.dataset.tabId = "prologue"; // Special ID for prologue
+    document.querySelector('.tab').dataset.tabId = "prologue"; // Update tab too
+    activateTab("prologue");
     
     // Generate first page automatically for new stories
     choicesContainer.style.display = "flex";
@@ -96,16 +98,16 @@ function createNewTab(pageNumber, content, tabsHeader, tabsContent, isEmpty = fa
   // Create tab button
   const tab = document.createElement("div");
   tab.className = "tab";
-  tab.dataset.tabId = pageNumber - 1; // 0-based index
-  tab.textContent = `Page ${pageNumber}`;
+  tab.dataset.tabId = pageNumber === "Prologue" ? "prologue" : pageNumber - 1; // Handle prologue special case
+  tab.textContent = pageNumber === "Prologue" ? "Prologue" : `Page ${pageNumber}`;
   tab.addEventListener("click", (e) => {
-    activateTab(parseInt(e.target.dataset.tabId));
+    activateTab(e.target.dataset.tabId);
   });
   
   // Create tab content
   const tabPane = document.createElement("div");
   tabPane.className = "tab-pane";
-  tabPane.dataset.tabId = pageNumber - 1;
+  tabPane.dataset.tabId = pageNumber === "Prologue" ? "prologue" : pageNumber - 1;
   
   // Add an area for narrative choices inside the tab pane
   const choicesContainer = document.createElement("div");
@@ -142,14 +144,14 @@ function createNewTab(pageNumber, content, tabsHeader, tabsContent, isEmpty = fa
   return { tab, tabPane, choicesContainer };
 }
 
-function activateTab(tabIndex) {
+function activateTab(tabId) {
   // Deactivate all tabs
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   
   // Activate the selected tab
-  document.querySelector(`.tab[data-tab-id="${tabIndex}"]`).classList.add('active');
-  document.querySelector(`.tab-pane[data-tab-id="${tabIndex}"]`).classList.add('active');
+  document.querySelector(`.tab[data-tab-id="${tabId}"]`).classList.add('active');
+  document.querySelector(`.tab-pane[data-tab-id="${tabId}"]`).classList.add('active');
 }
 
 async function initializeTimelineView(container) {
@@ -200,7 +202,7 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
         activeChoicesContainer.style.display = "none";
         
         // Create a new tab for the loading content
-        const newPageNumber = storyCoreInstance.pages.length + 1;
+        const newPageNumber = storyCoreInstance.pages.length > 0 ? storyCoreInstance.pages.length + 1 : 1;
         const { tabPane, choicesContainer: newChoicesContainer } = createNewTab(newPageNumber, "Generating content...", tabsHeader, tabsContent, true);
         
         // Activate the new tab
