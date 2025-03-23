@@ -1,5 +1,6 @@
 import { storyCoreInstance } from "./storyCore.js";
 import { timelineManagerInstance } from "./timelineManager.js";
+import { synopsisManagerInstance } from "./synopsisManager.js";
 
 const STORAGE_KEY = "procedural_story_data";
 
@@ -36,6 +37,12 @@ export function loadStory() {
     storyCoreInstance.settings = parsed.settings || {};
     storyCoreInstance.relationships = parsed.relationships || [];
     
+    // Load synopsis data
+    if (parsed.synopsis) {
+      synopsisManagerInstance.synopsis = parsed.synopsis;
+      synopsisManagerInstance.lastUpdated = parsed.synopsisLastUpdated ? new Date(parsed.synopsisLastUpdated) : null;
+    }
+    
     // Initialize timeline with loaded data
     timelineManagerInstance.initializeTimeline();
     
@@ -55,7 +62,9 @@ export function saveStory() {
     characters: storyCoreInstance.characters,
     settings: storyCoreInstance.settings,
     relationships: storyCoreInstance.relationships,
-    timeline: timelineManagerInstance.timeline
+    timeline: timelineManagerInstance.timeline,
+    synopsis: synopsisManagerInstance.synopsis,
+    synopsisLastUpdated: synopsisManagerInstance.lastUpdated
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   console.log("Story saved.");

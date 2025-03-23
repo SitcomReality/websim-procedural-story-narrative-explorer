@@ -6,7 +6,7 @@
   border-radius: 6px;
   box-shadow: 0 5px 15px var(--color-shadow);
   padding: 15px;
-  max-width: 450px;
+  max-width: 500px;
   width: 100%;
   z-index: 1000;
   animation: fadeIn 0.2s ease;
@@ -54,6 +54,22 @@
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* Synopsis styling */
+.synopsis-content {
+  line-height: 1.6;
+  font-size: 1.05rem;
+  color: var(--color-text);
+  max-width: 100%;
+}
+
+.synopsis-updated {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  font-style: italic;
+  margin-top: 15px;
+  text-align: right;
 }
 
 /* Styling for element details */

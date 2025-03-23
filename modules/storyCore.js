@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { synopsisManagerInstance } from "./synopsisManager.js";
 
 export class StoryCore {
   constructor() {
@@ -213,6 +214,9 @@ Continue the story with a compelling new page that advances the narrative. Intro
       
       // Extract entities from the new content
       await this.extractEntities(newPage);
+      
+      // Update the story synopsis
+      await synopsisManagerInstance.updateSynopsis();
       
       return newPage;
     } catch (error) {

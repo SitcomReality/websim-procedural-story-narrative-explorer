@@ -5,6 +5,7 @@ import { narrativeChoicesInstance } from "./narrativeChoices.js";
 import { createInfoPanel, getOptimalPanelPosition } from "./uiInfoPanel.js";
 import { showElementDetails } from "./elementDetails.js";
 import { CONFIG } from "../config.js";
+import { synopsisManagerInstance } from "./synopsisManager.js";
 
 export function initStoryView() {
   const storyView = document.getElementById("story-view");
@@ -68,6 +69,11 @@ export function initStoryView() {
   
   // Initialize the timeline
   initializeTimelineView(timelineContainer);
+  
+  // Initialize synopsis if not already done
+  if (!synopsisManagerInstance.synopsis && storyCoreInstance.pages.length > 0) {
+    synopsisManagerInstance.generateSynopsis();
+  }
   
   // If we have existing pages, create tabs for them
   if (storyCoreInstance.pages.length > 0) {
@@ -360,8 +366,21 @@ function updateElementsList() {
     <div class="elements-header">
       <h2>Story Elements</h2>
       <p class="elements-subtitle">Click on any item to view details</p>
+      <button id="show-synopsis" class="synopsis-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+        View Synopsis
+      </button>
     </div>
   `;
+  
+  // Add event listener for synopsis button
+  elementsList.querySelector("#show-synopsis").addEventListener("click", (e) => {
+    synopsisManagerInstance.showSynopsis(e);
+  });
+  
   const storyElements = storyCoreInstance.getStoryElements();
 
   for (let key in storyElements) {
