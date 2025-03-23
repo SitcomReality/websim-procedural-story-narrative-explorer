@@ -40,7 +40,40 @@ export class NarrativeChoices {
         json: true
       });
       
-      this.currentChoices = JSON.parse(completion.content);
+      try {
+        this.currentChoices = JSON.parse(completion.content);
+      } catch (parseError) {
+        console.error("Failed to parse narrative choices JSON:", parseError);
+        // Provide fallback choices if parsing fails
+        this.currentChoices = [
+          {
+            choice: "Continue the story",
+            effect: "The narrative will progress naturally",
+            direction: "neutral"
+          },
+          {
+            choice: "Take a different approach",
+            effect: "The story might introduce new elements",
+            direction: "exploratory"
+          },
+          {
+            choice: "Make a bold decision",
+            effect: "The story could take an unexpected turn",
+            direction: "dramatic"
+          }
+        ];
+      }
+      
+      // Validate we have an array of choices
+      if (!Array.isArray(this.currentChoices) || this.currentChoices.length === 0) {
+        console.error("Invalid narrative choices format, using defaults");
+        this.currentChoices = [{
+          choice: "Continue the story",
+          effect: "The story will proceed naturally",
+          direction: "neutral"
+        }];
+      }
+      
       return this.currentChoices;
     } catch (error) {
       console.error("Error generating narrative choices:", error);

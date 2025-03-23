@@ -78,7 +78,22 @@ export class TimelineManager {
         json: true
       });
       
-      this.timeline.future = JSON.parse(completion.content);
+      try {
+        this.timeline.future = JSON.parse(completion.content);
+      } catch (parseError) {
+        console.error("Failed to parse future timeline JSON, using content directly:", parseError);
+        // If we can't parse the JSON, create a dummy structure to avoid breaking the timeline
+        this.timeline.future = [];
+        for (let i = 0; i < 3; i++) {
+          this.timeline.future.push({
+            event: "Upcoming story event",
+            pagesAway: i + 1,
+            characters: [],
+            location: "Unknown location",
+            importance: 5
+          });
+        }
+      }
       
       // Validate that we got an array back
       if (!Array.isArray(this.timeline.future)) {

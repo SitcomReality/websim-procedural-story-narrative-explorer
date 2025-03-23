@@ -158,12 +158,31 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
     console.warn("No active tab pane found, creating a default one");
     const defaultTabPane = createNewTab(1, "Starting a new story...", tabsHeader, tabsContent);
     activateTab(0);
-    return; // Re-initialize later when elements are available
+    
+    // Get the newly created choices container
+    const choicesContainer = document.querySelector('.tab-pane.active .narrative-choices');
+    if (choicesContainer) {
+      choicesContainer.style.display = "flex";
+      // Try again with the new container
+      setTimeout(() => {
+        initializeNarrativeChoices(choicesContainer, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
+      }, 100);
+    }
+    return;
   }
   
   const activeChoicesContainer = activeTabPane.querySelector('.narrative-choices');
   if (!activeChoicesContainer) {
     console.warn("No choices container found in active tab");
+    // Create one if it doesn't exist
+    const newChoicesContainer = document.createElement('div');
+    newChoicesContainer.className = 'narrative-choices';
+    activeTabPane.appendChild(newChoicesContainer);
+    
+    // Try again with the new container
+    setTimeout(() => {
+      initializeNarrativeChoices(newChoicesContainer, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
+    }, 100);
     return;
   }
   

@@ -57,26 +57,43 @@ export class StoryCore {
         json: true
       });
       
-      const result = JSON.parse(completion.content);
+      let result;
+      try {
+        result = JSON.parse(completion.content);
+      } catch (parseError) {
+        console.error("Failed to parse entity extraction JSON:", parseError);
+        // Provide a fallback structure
+        result = {
+          characters: [],
+          locations: [],
+          events: []
+        };
+      }
       
       // Add new entities to our tracking
-      result.characters.forEach(char => {
-        if (!this.characters.find(c => c.name === char.name)) {
-          this.characters.push(char);
-        }
-      });
+      if (Array.isArray(result.characters)) {
+        result.characters.forEach(char => {
+          if (!this.characters.find(c => c.name === char.name)) {
+            this.characters.push(char);
+          }
+        });
+      }
       
-      result.locations.forEach(loc => {
-        if (!this.locations.find(l => l.name === loc.name)) {
-          this.locations.push(loc);
-        }
-      });
+      if (Array.isArray(result.locations)) {
+        result.locations.forEach(loc => {
+          if (!this.locations.find(l => l.name === loc.name)) {
+            this.locations.push(loc);
+          }
+        });
+      }
       
-      result.events.forEach(event => {
-        if (!this.events.find(e => e.name === event.name)) {
-          this.events.push(event);
-        }
-      });
+      if (Array.isArray(result.events)) {
+        result.events.forEach(event => {
+          if (!this.events.find(e => e.name === event.name)) {
+            this.events.push(event);
+          }
+        });
+      }
       
       // Generate relationships if we have multiple characters
       if (this.characters.length > 1) {
@@ -115,7 +132,20 @@ export class StoryCore {
         json: true
       });
       
-      const relationships = JSON.parse(completion.content);
+      let relationships;
+      try {
+        relationships = JSON.parse(completion.content);
+      } catch (parseError) {
+        console.error("Failed to parse relationships JSON:", parseError);
+        // Return empty array on parse error
+        return [];
+      }
+      
+      // Ensure relationships is an array
+      if (!Array.isArray(relationships)) {
+        console.error("Relationships is not an array, skipping");
+        return [];
+      }
       
       // Add only new relationships
       relationships.forEach(rel => {
