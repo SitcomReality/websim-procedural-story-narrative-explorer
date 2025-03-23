@@ -190,6 +190,7 @@ main {
 /* Prevent scrollbars in elements panels */
 #story-elements, .timeline-container-wrapper {
   overflow: hidden;
+  position: relative;
 }
 
 /* Responsive adjustments */

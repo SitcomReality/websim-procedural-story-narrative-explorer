@@ -48,6 +48,22 @@
   right: 0;  /* Position when sidebar is collapsed */
 }
 
+/* New resize handle styles */
+.elements-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 5px;
+  background-color: transparent;
+  cursor: ew-resize;
+  z-index: 100;
+}
+
+.elements-resize-handle:hover {
+  background-color: rgba(var(--color-primary-rgb), 0.2);
+}
+
 #story-elements h2 {
   color: var(--color-primary);
   margin-bottom: 15px;

@@ -16,30 +16,38 @@ export function initStoryView() {
   storyView.innerHTML = "";
   elementsList.innerHTML = "";
 
-  // Add collapsible toggle for story elements
+  // Add resize handle for story elements panel
   const elementsPanel = document.getElementById("story-elements");
+  const resizeHandle = document.createElement("div");
+  resizeHandle.className = "elements-resize-handle";
+  resizeHandle.title = "Drag to resize";
+  elementsPanel.appendChild(resizeHandle);
+  
+  // Setup resizing functionality for elements panel
+  setupElementsPanelResize(elementsPanel, resizeHandle);
+
+  // Add collapsible toggle for story elements
   const toggleBtn = document.createElement("button");
   toggleBtn.className = "elements-toggle-btn";
   toggleBtn.innerHTML = "▶";  
   toggleBtn.title = "Toggle panel";
   toggleBtn.addEventListener("click", () => {
-    const isCollapsed = elementsPanel.classList.toggle("collapsed");
-    toggleBtn.innerHTML = isCollapsed ? "◀" : "▶";  
-    
+    elementsPanel.classList.toggle("collapsed");
+    toggleBtn.innerHTML = elementsPanel.classList.contains("collapsed") ? "◀" : "▶";  
     // Update toggle button position based on panel width
-    if (isCollapsed) {
+    if (elementsPanel.classList.contains("collapsed")) {
       toggleBtn.style.right = "0px";
-      console.log("Panel collapsed, setting button to right: 0px");
     } else {
-      // Use the defined width of the panel from CSS instead of measuring
-      toggleBtn.style.right = "300px"; // This matches the width in CSS
-      console.log("Panel expanded, setting button to right: 300px");
+      const panelWidth = elementsPanel.getBoundingClientRect().width;
+      toggleBtn.style.right = `${panelWidth}px`;
     }
   });
 
-  // Initial position setup - use the defined width rather than measuring
-  toggleBtn.style.right = "300px"; // This matches the width in CSS
-  console.log("Initial button position set to right: 300px");
+  // Initial position setup
+  setTimeout(() => {
+    const panelWidth = elementsPanel.getBoundingClientRect().width;
+    toggleBtn.style.right = `${panelWidth}px`;
+  }, 100);
 
   elementsPanel.appendChild(toggleBtn);
 
@@ -418,4 +426,32 @@ function updateElementsList() {
 
 function capitalize(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function setupElementsPanelResize(elementsPanel, resizeHandle) {
+  let startX, startWidth;
+  
+  function onMouseDown(e) {
+    startX = e.clientX;
+    startWidth = parseInt(document.defaultView.getComputedStyle(elementsPanel).width, 10);
+    
+    document.documentElement.addEventListener('mousemove', onMouseMove);
+    document.documentElement.addEventListener('mouseup', onMouseUp);
+    
+    e.preventDefault(); // Prevent text selection during drag
+  }
+  
+  function onMouseMove(e) {
+    const newWidth = startWidth - (e.clientX - startX);
+    if (newWidth > 100 && newWidth < window.innerWidth / 2) {
+      elementsPanel.style.width = `${newWidth}px`;
+    }
+  }
+  
+  function onMouseUp() {
+    document.documentElement.removeEventListener('mousemove', onMouseMove);
+    document.documentElement.removeEventListener('mouseup', onMouseUp);
+  }
+  
+  resizeHandle.addEventListener('mousedown', onMouseDown);
 }
