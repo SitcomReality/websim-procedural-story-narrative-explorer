@@ -26,7 +26,7 @@ export function initStoryView() {
     elementsPanel.classList.toggle("collapsed");
     toggleBtn.innerHTML = elementsPanel.classList.contains("collapsed") ? "◀" : "▶";  
     // Update toggle button position based on panel width
-    const panelWidth = elementsPanel.getBoundingClientRect().width;
+    const panelWidth = elementsPanel.classList.contains("collapsed") ? 0 : elementsPanel.getBoundingClientRect().width;
     toggleBtn.style.right = elementsPanel.classList.contains("collapsed") ? "0px" : `${panelWidth}px`;
   });
 
