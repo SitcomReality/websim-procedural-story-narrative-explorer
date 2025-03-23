@@ -96,7 +96,7 @@ header {
   width: 100%;
   background-color: var(--color-header-bg);
   color: var(--color-header-text);
-  padding: 15px 30px;
+  padding: 5px 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;

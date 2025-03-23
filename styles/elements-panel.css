@@ -4,7 +4,44 @@
   background-color: var(--color-panel-bg);
   padding: 20px;
   overflow-y: auto;
-  transition: background-color var(--transition-speed) ease;
+  transition: all var(--transition-speed) ease, width var(--transition-speed) ease;
+  position: relative;
+}
+
+/* Toggle button for collapsing panel */
+.elements-toggle-btn {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: var(--color-primary);
+  color: white;
+  border: none;
+  width: 20px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 4px 4px 0;
+  cursor: pointer;
+  opacity: 0.7;
+  z-index: 10;
+  box-shadow: 2px 0 5px var(--color-shadow);
+  transition: opacity var(--transition-speed) ease;
+}
+
+.elements-toggle-btn:hover {
+  opacity: 1;
+}
+
+#story-elements.collapsed {
+  width: 32px;
+  padding: 0;
+  overflow: hidden;
+}
+
+#story-elements.collapsed .elements-toggle-btn {
+  left: 12px;
 }
 
 #story-elements h2 {

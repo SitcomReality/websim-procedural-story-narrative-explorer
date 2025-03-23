@@ -1,7 +1,7 @@
 /* Story view styling */
 #story-view {
   flex: 3;
-  padding: 30px;
+  /* Removing padding */
   overflow-y: auto;
   border-right: 1px solid var(--color-border);
   background-color: var(--color-bg-secondary);

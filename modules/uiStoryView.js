@@ -13,6 +13,18 @@ export function initStoryView() {
   storyView.innerHTML = "";
   elementsList.innerHTML = "";
 
+  // Add collapsible toggle for story elements
+  const elementsPanel = document.getElementById("story-elements");
+  const toggleBtn = document.createElement("button");
+  toggleBtn.className = "elements-toggle-btn";
+  toggleBtn.innerHTML = "◀";
+  toggleBtn.title = "Toggle panel";
+  toggleBtn.addEventListener("click", () => {
+    elementsPanel.classList.toggle("collapsed");
+    toggleBtn.innerHTML = elementsPanel.classList.contains("collapsed") ? "▶" : "◀";
+  });
+  elementsPanel.appendChild(toggleBtn);
+
   // Create tabs container 
   const tabsContainer = document.createElement("div");
   tabsContainer.className = "tabs-container";
@@ -29,12 +41,7 @@ export function initStoryView() {
   tabsContainer.appendChild(tabsContent);
   storyView.appendChild(tabsContainer);
 
-  // Create narrative choices container
-  const choicesContainer = document.createElement("div");
-  choicesContainer.className = "narrative-choices";
-  storyView.appendChild(choicesContainer);
-  
-  // Loading indicator with spinner
+  // Create narrative choices container - moved inside tab panes
   const loadingIndicator = document.createElement("div");
   loadingIndicator.id = "loading-indicator";
   loadingIndicator.innerHTML = `
@@ -64,7 +71,7 @@ export function initStoryView() {
   }
   
   // Initialize narrative choices
-  initializeNarrativeChoices(choicesContainer, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
+  initializeNarrativeChoices(document.querySelector('.narrative-choices'), loadingIndicator, tabsContainer, tabsHeader, tabsContent);
 }
 
 function createNewTab(pageNumber, content, tabsHeader, tabsContent, isEmpty = false) {
@@ -81,6 +88,11 @@ function createNewTab(pageNumber, content, tabsHeader, tabsContent, isEmpty = fa
   const tabPane = document.createElement("div");
   tabPane.className = "tab-pane";
   tabPane.dataset.tabId = pageNumber - 1;
+  
+  // Add an area for narrative choices inside the tab pane
+  const choicesContainer = document.createElement("div");
+  choicesContainer.className = "narrative-choices";
+  choicesContainer.style.display = "none"; // Initially hidden
   
   if (isEmpty) {
     const placeholder = document.createElement("p");
@@ -103,10 +115,13 @@ function createNewTab(pageNumber, content, tabsHeader, tabsContent, isEmpty = fa
     });
   }
   
+  // Add the choices container to the tab pane
+  tabPane.appendChild(choicesContainer);
+  
   tabsHeader.appendChild(tab);
   tabsContent.appendChild(tabPane);
   
-  return { tab, tabPane };
+  return { tab, tabPane, choicesContainer };
 }
 
 function activateTab(tabIndex) {
@@ -137,16 +152,21 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
   // Generate narrative choices
   const choices = await narrativeChoicesInstance.generateChoices();
   
-  // Render choices to the container
-  narrativeChoicesInstance.renderChoices(container, async (choiceIndex) => {
+  // Get the current active tab to place the choices
+  const activeTabPane = document.querySelector('.tab-pane.active');
+  const activeChoicesContainer = activeTabPane.querySelector('.narrative-choices');
+  activeChoicesContainer.style.display = "flex"; // Make visible
+  
+  // Render choices to the container inside the active tab
+  narrativeChoicesInstance.renderChoices(activeChoicesContainer, async (choiceIndex) => {
     // Show loading indicator
     loadingIndicator.querySelector('#loading-message').textContent = 'Generating next page...';
     loadingIndicator.style.display = "flex";
-    container.style.display = "none";
+    activeChoicesContainer.style.display = "none";
     
     // Create a new tab for the loading content
     const newPageNumber = storyCoreInstance.pages.length + 1;
-    const { tab, tabPane } = createNewTab(newPageNumber, "Generating content...", tabsHeader, tabsContent, true);
+    const { tab, tabPane, choicesContainer: newChoicesContainer } = createNewTab(newPageNumber, "Generating content...", tabsHeader, tabsContent, true);
     
     // Activate the new tab
     activateTab(newPageNumber - 1);
@@ -189,17 +209,17 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
       const newChoices = await narrativeChoicesInstance.generateChoices();
       
       // FIXED: Removed the recursive call pattern that caused the issue
-      narrativeChoicesInstance.renderChoices(container, (nextChoiceIndex) => {
+      narrativeChoicesInstance.renderChoices(newChoicesContainer, (nextChoiceIndex) => {
         // This will be handled by a fresh call to initializeNarrativeChoices
         // when the user clicks a choice button
         // Show loading indicator
         loadingIndicator.querySelector('#loading-message').textContent = 'Generating next page...';
         loadingIndicator.style.display = "flex";
-        container.style.display = "none";
+        newChoicesContainer.style.display = "none";
         
         // Create a new tab for the loading content
         const nextPageNumber = storyCoreInstance.pages.length + 1;
-        const { tab, tabPane } = createNewTab(nextPageNumber, "Generating content...", tabsHeader, tabsContent, true);
+        const { tab: nextTab, tabPane: nextTabPane, choicesContainer: nextChoicesContainer } = createNewTab(nextPageNumber, "Generating content...", tabsHeader, tabsContent, true);
         
         // Activate the new tab
         activateTab(nextPageNumber - 1);
@@ -222,14 +242,14 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
             }
             
             // Update the content of the new tab
-            tabPane.innerHTML = '';
+            nextTabPane.innerHTML = '';
             const paragraphs = nextPage.split(/\n\n+/); // Split on double line breaks
             paragraphs.forEach(paragraph => {
               if (paragraph.trim()) {
                 const newParagraph = document.createElement("p");
                 // Handle single line breaks within paragraphs
                 newParagraph.innerHTML = paragraph.replace(/\n/g, '<br>');
-                tabPane.appendChild(newParagraph);
+                nextTabPane.appendChild(newParagraph);
               }
             });
             
@@ -240,8 +260,12 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
             updateElementsList();
             updateTimelineView();
             
-            // Set up the next set of choices
-            initializeNarrativeChoices(container, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
+            // Set up the next set of choices in the new tab's choices container
+            const nextActiveTabPane = document.querySelector('.tab-pane.active');
+            const nextChoicesContainer = nextActiveTabPane.querySelector('.narrative-choices');
+            nextChoicesContainer.style.display = "flex";
+            
+            initializeNarrativeChoices(nextChoicesContainer, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
             
             saveStory();
           } catch (error) {
@@ -249,15 +273,15 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
             alert("There was an error generating the next page. Please try again.");
             
             // Remove the tab if there was an error
-            tab.remove();
-            tabPane.remove();
+            nextTab.remove();
+            nextTabPane.remove();
             
             // Activate the previous tab
             activateTab(nextPageNumber - 2);
             
             // Restore the choices
             loadingIndicator.style.display = "none";
-            container.style.display = "flex";
+            newChoicesContainer.style.display = "flex";
           }
         })();
       });
@@ -275,7 +299,7 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
       activateTab(newPageNumber - 2);
     } finally {
       loadingIndicator.style.display = "none";
-      container.style.display = "flex";
+      newChoicesContainer.style.display = "flex";
     }
   });
 }
