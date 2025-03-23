@@ -9,45 +9,6 @@
   width: 300px;  /* Add explicit width that can be changed when collapsed */
 }
 
-/* Toggle button for collapsing panel */
-.elements-toggle-btn {
-  position: fixed;
-  right: 300px; /* Default position when sidebar is expanded */
-  top: 50%;
-  transform: translateY(-50%);
-  background-color: var(--color-primary);
-  color: white;
-  border: none;
-  width: 20px;
-  height: 60px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0 4px 4px 0;
-  cursor: pointer;
-  opacity: 0.7;
-  z-index: 10;
-  box-shadow: 2px 0 5px var(--color-shadow);
-  transition: right var(--transition-speed) ease, opacity var(--transition-speed) ease;
-  pointer-events: auto;  /* Ensure button always responds to events */
-}
-
-.elements-toggle-btn:hover {
-  opacity: 1;
-}
-
-#story-elements.collapsed {
-  width: 32px !important;  /* Add !important to override inline styles */
-  min-width: 32px;
-  padding: 0;
-  overflow: hidden;
-  flex: 0;  /* Don't grow when collapsed */
-}
-
-#story-elements.collapsed .elements-toggle-btn {
-  right: 0;  /* Position when sidebar is collapsed */
-}
-
 /* New resize handle styles */
 .elements-resize-handle {
   position: absolute;

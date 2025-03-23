@@ -26,31 +26,6 @@ export function initStoryView() {
   // Setup resizing functionality for elements panel
   setupElementsPanelResize(elementsPanel, resizeHandle);
 
-  // Add collapsible toggle for story elements
-  const toggleBtn = document.createElement("button");
-  toggleBtn.className = "elements-toggle-btn";
-  toggleBtn.innerHTML = "▶";  
-  toggleBtn.title = "Toggle panel";
-  toggleBtn.addEventListener("click", () => {
-    elementsPanel.classList.toggle("collapsed");
-    toggleBtn.innerHTML = elementsPanel.classList.contains("collapsed") ? "◀" : "▶";  
-    // Update toggle button position based on panel width
-    if (elementsPanel.classList.contains("collapsed")) {
-      toggleBtn.style.right = "0px";
-    } else {
-      const panelWidth = elementsPanel.getBoundingClientRect().width;
-      toggleBtn.style.right = `${panelWidth}px`;
-    }
-  });
-
-  // Initial position setup
-  setTimeout(() => {
-    const panelWidth = elementsPanel.getBoundingClientRect().width;
-    toggleBtn.style.right = `${panelWidth}px`;
-  }, 100);
-
-  elementsPanel.appendChild(toggleBtn);
-
   // Create tabs container 
   const tabsContainer = document.createElement("div");
   tabsContainer.className = "tabs-container";
