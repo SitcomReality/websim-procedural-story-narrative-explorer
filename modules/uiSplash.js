@@ -37,7 +37,7 @@ export function initSplash(container, { onNewStory, onLoadStory }) {
   // Update storage usage information
   updateStorageInfo();
 
-  container.querySelector("#new-story-btn").addEventListener("click", () => {
+  container.querySelector("#new-story-btn").addEventListener("click", async () => {
     showStorySettingsForm(container, { onNewStory, onLoadStory });
   });
   
@@ -246,7 +246,7 @@ function showStorySettingsForm(container, { onNewStory, onLoadStory }) {
   container.appendChild(formContent);
   
   // Handle form submission
-  document.getElementById("start-story-btn").addEventListener("click", () => {
+  document.getElementById("start-story-btn").addEventListener("click", async () => {
     const settings = {
       title: document.getElementById("story-title").value,
       genre: document.getElementById("story-genre").value,
@@ -254,7 +254,46 @@ function showStorySettingsForm(container, { onNewStory, onLoadStory }) {
       mood: document.getElementById("story-mood").value
     };
     
-    onNewStory(settings);
+    // Show loading indicator
+    const loadingIndicator = document.createElement('div');
+    loadingIndicator.className = 'wizard-loading';
+    loadingIndicator.innerHTML = `
+      <div class="loading-spinner"></div>
+      <p>Creating your story and generating first page...</p>
+    `;
+    container.appendChild(loadingIndicator);
+    
+    try {
+      // Create the new story
+      import('./storyStorage.js').then(async module => {
+        // Create the new story with settings
+        module.createNewStory(settings);
+        
+        // Generate the first page
+        await import('./storyCore.js').then(async coreModule => {
+          await coreModule.storyCoreInstance.generateNextPage();
+          
+          // Save the story with the first page
+          module.saveStory();
+          
+          // Remove loading indicator
+          loadingIndicator.remove();
+          
+          // Continue to the story view
+          onNewStory(settings);
+        });
+      });
+    } catch (error) {
+      console.error("Error creating story:", error);
+      loadingIndicator.innerHTML = `
+        <p>Error creating story. Please try again.</p>
+        <button class="retry-button">Retry</button>
+      `;
+      
+      loadingIndicator.querySelector('.retry-button').addEventListener('click', () => {
+        loadingIndicator.remove();
+      });
+    }
   });
   
   // Handle back button

@@ -42,7 +42,7 @@ export function initStoryView() {
   tabsContainer.appendChild(tabsContent);
   storyView.appendChild(tabsContainer);
 
-  // Create narrative choices container - moved inside tab panes
+  // Create loading indicator for story generation
   const loadingIndicator = document.createElement("div");
   loadingIndicator.id = "loading-indicator";
   loadingIndicator.innerHTML = `
@@ -85,15 +85,9 @@ export function initStoryView() {
       }
     }
   } else {
-    // Create a prologue tab for new stories
-    const { tabPane, choicesContainer } = createNewTab("Prologue", "Your story is about to begin. Click the button below to start your journey...", tabsHeader, tabsContent, true);
-    tabPane.dataset.tabId = "prologue"; // Special ID for prologue
-    document.querySelector('.tab').dataset.tabId = "prologue"; // Update tab too
-    activateTab("prologue");
-    
-    // Generate first page automatically for new stories
-    choicesContainer.style.display = "flex";
-    initializeNarrativeChoices(choicesContainer, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
+    // No longer show prologue tab - generate first page immediately if needed
+    console.log("No pages exist, need to generate first page");
+    // This should never happen now as we always generate the first page before showing the story view
   }
 }
 
