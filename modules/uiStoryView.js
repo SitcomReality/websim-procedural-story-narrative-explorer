@@ -17,11 +17,11 @@ export function initStoryView() {
   const elementsPanel = document.getElementById("story-elements");
   const toggleBtn = document.createElement("button");
   toggleBtn.className = "elements-toggle-btn";
-  toggleBtn.innerHTML = "◀";
+  toggleBtn.innerHTML = "▶";  
   toggleBtn.title = "Toggle panel";
   toggleBtn.addEventListener("click", () => {
     elementsPanel.classList.toggle("collapsed");
-    toggleBtn.innerHTML = elementsPanel.classList.contains("collapsed") ? "▶" : "◀";
+    toggleBtn.innerHTML = elementsPanel.classList.contains("collapsed") ? "◀" : "▶";  
   });
   elementsPanel.appendChild(toggleBtn);
 

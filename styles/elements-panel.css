@@ -6,6 +6,7 @@
   overflow-y: auto;
   transition: all var(--transition-speed) ease, width var(--transition-speed) ease;
   position: relative;
+  width: 300px;  /* Add explicit width that can be changed when collapsed */
 }
 
 /* Toggle button for collapsing panel */
@@ -28,6 +29,7 @@
   z-index: 10;
   box-shadow: 2px 0 5px var(--color-shadow);
   transition: opacity var(--transition-speed) ease;
+  pointer-events: auto;  /* Ensure button always responds to events */
 }
 
 .elements-toggle-btn:hover {
@@ -35,13 +37,15 @@
 }
 
 #story-elements.collapsed {
-  width: 32px;
+  width: 32px !important;  /* Add !important to override inline styles */
+  min-width: 32px;
   padding: 0;
   overflow: hidden;
+  flex: 0;  /* Don't grow when collapsed */
 }
 
 #story-elements.collapsed .elements-toggle-btn {
-  left: 12px;
+  left: 6px;  /* Adjusted from 12px to 6px for better positioning */
 }
 
 #story-elements h2 {
