@@ -359,11 +359,8 @@ function showElementDetails(item, elementType) {
     }
   }
   
-  // Get optimal position relative to the clicked element
-  const position = {
-    x: event.clientX + 10,
-    y: event.clientY
-  };
+  // Get position relative to the clicked element
+  const position = getOptimalPanelPosition(event.target);
   
   // Create the panel
   createInfoPanel(title, content, position);
