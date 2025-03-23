@@ -31,18 +31,15 @@ export function initStoryView() {
       toggleBtn.style.right = "0px";
       console.log("Panel collapsed, setting button to right: 0px");
     } else {
-      const panelWidth = elementsPanel.getBoundingClientRect().width;
-      toggleBtn.style.right = `${panelWidth}px`;
-      console.log(`Panel expanded, setting button to right: ${panelWidth}px`);
+      // Use the defined width of the panel from CSS instead of measuring
+      toggleBtn.style.right = "300px"; // This matches the width in CSS
+      console.log("Panel expanded, setting button to right: 300px");
     }
   });
 
-  // Initial position setup
-  setTimeout(() => {
-    const panelWidth = elementsPanel.getBoundingClientRect().width;
-    toggleBtn.style.right = `${panelWidth}px`;
-    console.log(`Initial button position set to right: ${panelWidth}px`);
-  }, 100);
+  // Initial position setup - use the defined width rather than measuring
+  toggleBtn.style.right = "300px"; // This matches the width in CSS
+  console.log("Initial button position set to right: 300px");
 
   elementsPanel.appendChild(toggleBtn);
 
