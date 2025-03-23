@@ -13,19 +13,34 @@ export class TimelineManager {
 
   // Initialize the timeline based on current story state
   async initializeTimeline() {
-    // Set present point based on current story state
-    this.timeline.present = {
-      pageIndex: storyCoreInstance.pages.length - 1,
-      summary: "Current story point"
-    };
-    
-    // Generate predicted future events
-    await this.predictFutureEvents();
-    
-    // Populate past events from story history
-    this.populatePastEvents();
-    
-    return this.timeline;
+    try {
+      // Set present point based on current story state
+      this.timeline.present = {
+        pageIndex: storyCoreInstance.pages.length - 1,
+        summary: "Current story point"
+      };
+      
+      // Initialize timeline with empty arrays if undefined
+      if (!this.timeline.past) this.timeline.past = [];
+      if (!this.timeline.future) this.timeline.future = [];
+      
+      // Generate predicted future events
+      await this.predictFutureEvents();
+      
+      // Populate past events from story history
+      this.populatePastEvents();
+      
+      return this.timeline;
+    } catch (error) {
+      console.error("Error initializing timeline:", error);
+      // Ensure timeline has valid structure even after errors
+      this.timeline = {
+        past: [],
+        present: { summary: "Error initializing timeline" },
+        future: []
+      };
+      return this.timeline;
+    }
   }
   
   // Generate a prediction of future story events
@@ -64,10 +79,22 @@ export class TimelineManager {
       });
       
       this.timeline.future = JSON.parse(completion.content);
+      
+      // Validate that we got an array back
+      if (!Array.isArray(this.timeline.future)) {
+        console.error("Future timeline data is not an array, resetting to empty array");
+        this.timeline.future = [];
+      }
+      
       return this.timeline.future;
     } catch (error) {
       console.error("Error predicting future events:", error);
-      return [];
+      this.timeline.future = [{ 
+        event: "Error predicting future events", 
+        pagesAway: 1,
+        importance: 5 
+      }];
+      return this.timeline.future;
     }
   }
   
@@ -150,26 +177,39 @@ export class TimelineManager {
     const futureContainer = container.querySelector('.timeline-future');
     
     // Render past events
-    this.timeline.past.forEach(event => {
-      const eventEl = document.createElement('div');
-      eventEl.className = 'timeline-event past-event';
-      eventEl.innerHTML = `
+    if (Array.isArray(this.timeline.past) && this.timeline.past.length > 0) {
+      this.timeline.past.forEach(event => {
+        const eventEl = document.createElement('div');
+        eventEl.className = 'timeline-event past-event';
+        eventEl.innerHTML = `
+          <div class="timeline-point"></div>
+          <div class="timeline-content">
+            <span class="timeline-page">Page ${event.pageIndex + 1}</span>
+            <p>${event.summary}</p>
+            <div class="timeline-details">
+              ${event.events && event.events.length ? 
+                `<strong>Events:</strong> ${event.events.map(e => e.name).join(', ')}` : ''}
+            </div>
+          </div>
+        `;
+        
+        pastContainer.appendChild(eventEl);
+      });
+    } else {
+      // Display message when no past events exist
+      const emptyPast = document.createElement('div');
+      emptyPast.className = 'timeline-event empty-event';
+      emptyPast.innerHTML = `
         <div class="timeline-point"></div>
         <div class="timeline-content">
-          <span class="timeline-page">Page ${event.pageIndex + 1}</span>
-          <p>${event.summary}</p>
-          <div class="timeline-details">
-            ${event.events && event.events.length ? 
-              `<strong>Events:</strong> ${event.events.map(e => e.name).join(', ')}` : ''}
-          </div>
+          <p>No past events</p>
         </div>
       `;
-      
-      pastContainer.appendChild(eventEl);
-    });
+      pastContainer.appendChild(emptyPast);
+    }
     
     // Render present
-    if (this.timeline.present) {
+    if (this.timeline.present && Object.keys(this.timeline.present).length > 0) {
       const presentEl = document.createElement('div');
       presentEl.className = 'timeline-event present-event';
       presentEl.innerHTML = `
@@ -186,27 +226,52 @@ export class TimelineManager {
       `;
       
       presentContainer.appendChild(presentEl);
+    } else {
+      // Display placeholder for empty present
+      const emptyPresent = document.createElement('div');
+      emptyPresent.className = 'timeline-event present-event';
+      emptyPresent.innerHTML = `
+        <div class="timeline-point present-point"></div>
+        <div class="timeline-content">
+          <span class="timeline-page">Current</span>
+          <p>Story beginning</p>
+        </div>
+      `;
+      presentContainer.appendChild(emptyPresent);
     }
     
     // Render future events
-    this.timeline.future.forEach((event, index) => {
-      const eventEl = document.createElement('div');
-      eventEl.className = 'timeline-event future-event';
-      eventEl.innerHTML = `
+    if (Array.isArray(this.timeline.future) && this.timeline.future.length > 0) {
+      this.timeline.future.forEach((event, index) => {
+        const eventEl = document.createElement('div');
+        eventEl.className = 'timeline-event future-event';
+        eventEl.innerHTML = `
+          <div class="timeline-point"></div>
+          <div class="timeline-content">
+            <span class="timeline-page">In ${event.pagesAway} page${event.pagesAway !== 1 ? 's' : ''}</span>
+            <p>${event.event}</p>
+            <div class="timeline-details">
+              ${event.characters ? `<strong>Characters:</strong> ${event.characters.join(', ')}<br>` : ''}
+              ${event.location ? `<strong>Location:</strong> ${event.location}<br>` : ''}
+              ${event.importance ? `<strong>Importance:</strong> ${event.importance}/10` : ''}
+            </div>
+          </div>
+        `;
+        
+        futureContainer.appendChild(eventEl);
+      });
+    } else {
+      // Display message when future predictions failed or don't exist
+      const emptyFuture = document.createElement('div');
+      emptyFuture.className = 'timeline-event empty-event';
+      emptyFuture.innerHTML = `
         <div class="timeline-point"></div>
         <div class="timeline-content">
-          <span class="timeline-page">In ${event.pagesAway} page${event.pagesAway !== 1 ? 's' : ''}</span>
-          <p>${event.event}</p>
-          <div class="timeline-details">
-            ${event.characters ? `<strong>Characters:</strong> ${event.characters.join(', ')}<br>` : ''}
-            ${event.location ? `<strong>Location:</strong> ${event.location}<br>` : ''}
-            ${event.importance ? `<strong>Importance:</strong> ${event.importance}/10` : ''}
-          </div>
+          <p>Future predictions loading...</p>
         </div>
       `;
-      
-      futureContainer.appendChild(eventEl);
-    });
+      futureContainer.appendChild(emptyFuture);
+    }
     
     // Modify the click handlers for timeline content
     container.querySelectorAll('.timeline-content').forEach(content => {

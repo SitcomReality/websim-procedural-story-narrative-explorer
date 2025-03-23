@@ -130,6 +130,22 @@
   border: 2px solid var(--color-primary);
 }
 
+.empty-event {
+  opacity: 0.6;
+}
+
+.empty-event .timeline-content {
+  border-left: 3px solid var(--color-border);
+  background-color: var(--color-bg-secondary);
+  font-style: italic;
+  color: var(--color-text-secondary);
+}
+
+.empty-event .timeline-point {
+  background-color: var(--color-border);
+  border: 2px solid var(--color-bg);
+}
+
 .timeline-resize-handle {
   position: absolute;
   top: 0;
