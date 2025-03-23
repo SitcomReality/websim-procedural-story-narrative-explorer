@@ -91,9 +91,16 @@ function createNewTab(pageNumber, content, tabsHeader, tabsContent, isEmpty = fa
     placeholder.style.marginTop = "40px";
     tabPane.appendChild(placeholder);
   } else {
-    const paragraph = document.createElement("p");
-    paragraph.textContent = content;
-    tabPane.appendChild(paragraph);
+    // Convert text with line breaks into paragraphs
+    const paragraphs = content.split(/\n\n+/); // Split on double line breaks
+    paragraphs.forEach(paragraph => {
+      if (paragraph.trim()) {
+        const p = document.createElement("p");
+        // Handle single line breaks within paragraphs
+        p.innerHTML = paragraph.replace(/\n/g, '<br>');
+        tabPane.appendChild(p);
+      }
+    });
   }
   
   tabsHeader.appendChild(tab);
@@ -161,9 +168,15 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
       
       // Update the content of the new tab
       tabPane.innerHTML = '';
-      const newParagraph = document.createElement("p");
-      newParagraph.textContent = newPage;
-      tabPane.appendChild(newParagraph);
+      const paragraphs = newPage.split(/\n\n+/); // Split on double line breaks
+      paragraphs.forEach(paragraph => {
+        if (paragraph.trim()) {
+          const newParagraph = document.createElement("p");
+          // Handle single line breaks within paragraphs
+          newParagraph.innerHTML = paragraph.replace(/\n/g, '<br>');
+          tabPane.appendChild(newParagraph);
+        }
+      });
       
       // Update message to indicate we're now generating choices
       loadingIndicator.querySelector('#loading-message').textContent = 'Generating story options...';
@@ -210,9 +223,15 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
             
             // Update the content of the new tab
             tabPane.innerHTML = '';
-            const newParagraph = document.createElement("p");
-            newParagraph.textContent = nextPage;
-            tabPane.appendChild(newParagraph);
+            const paragraphs = nextPage.split(/\n\n+/); // Split on double line breaks
+            paragraphs.forEach(paragraph => {
+              if (paragraph.trim()) {
+                const newParagraph = document.createElement("p");
+                // Handle single line breaks within paragraphs
+                newParagraph.innerHTML = paragraph.replace(/\n/g, '<br>');
+                tabPane.appendChild(newParagraph);
+              }
+            });
             
             // Update message to indicate we're now generating choices
             loadingIndicator.querySelector('#loading-message').textContent = 'Generating story options...';
