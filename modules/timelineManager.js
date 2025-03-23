@@ -7,7 +7,8 @@ export class TimelineManager {
     this.timeline = {
       past: [],    // Historical events 
       present: {}, // Current story point
-      future: []   // Predicted future events
+      future: [],  // Predicted future events
+      finale: null // The intended ending
     };
   }
 
@@ -24,6 +25,15 @@ export class TimelineManager {
       if (!this.timeline.past) this.timeline.past = [];
       if (!this.timeline.future) this.timeline.future = [];
       
+      // Generate or retrieve finale event if enabled
+      if (CONFIG.timelineSettings.enableFinaleEvent) {
+        if (!storyCoreInstance.finaleEvent) {
+          await storyCoreInstance.setFinaleEvent();
+        }
+        
+        this.timeline.finale = storyCoreInstance.finaleEvent;
+      }
+      
       // Generate predicted future events
       await this.predictFutureEvents();
       
@@ -37,7 +47,8 @@ export class TimelineManager {
       this.timeline = {
         past: [],
         present: { summary: "Error initializing timeline" },
-        future: []
+        future: [],
+        finale: null
       };
       return this.timeline;
     }
@@ -133,6 +144,12 @@ export class TimelineManager {
     // Update future predictions to account for new story state
     await this.predictFutureEvents();
     
+    // Evaluate if finale is still achievable
+    if (this.timeline.finale) {
+      await storyCoreInstance.evaluateFinaleAchievability();
+      this.timeline.finale = storyCoreInstance.finaleEvent;
+    }
+    
     return this.timeline;
   }
   
@@ -184,12 +201,15 @@ export class TimelineManager {
         <div class="timeline-past"></div>
         <div class="timeline-present"></div>
         <div class="timeline-future"></div>
+        ${CONFIG.timelineSettings.enableFinaleEvent && this.timeline.finale ? 
+          `<div class="timeline-finale"></div>` : ''}
       </div>
     `;
     
     const pastContainer = container.querySelector('.timeline-past');
     const presentContainer = container.querySelector('.timeline-present');
     const futureContainer = container.querySelector('.timeline-future');
+    const finaleContainer = container.querySelector('.timeline-finale');
     
     // Render past events
     if (Array.isArray(this.timeline.past) && this.timeline.past.length > 0) {
@@ -288,6 +308,36 @@ export class TimelineManager {
       futureContainer.appendChild(emptyFuture);
     }
     
+    // Render finale event if it exists
+    if (finaleContainer && this.timeline.finale) {
+      const finaleEl = document.createElement('div');
+      finaleEl.className = `timeline-event finale-event ${this.timeline.finale.achievable ? 'achievable' : 'unachievable'}`;
+      finaleEl.innerHTML = `
+        <div class="timeline-point finale-point"></div>
+        <div class="timeline-content finale-content">
+          <span class="timeline-page">Finale</span>
+          <p>${this.timeline.finale.event}</p>
+          <div class="timeline-details">
+            ${this.timeline.finale.characters ? 
+              `<strong>Characters:</strong> ${Array.isArray(this.timeline.finale.characters) ? 
+                this.timeline.finale.characters.join(', ') : this.timeline.finale.characters}<br>` : ''}
+            ${this.timeline.finale.location ? 
+              `<strong>Location:</strong> ${this.timeline.finale.location}<br>` : ''}
+            ${this.timeline.finale.achievable === false ? 
+              `<span class="unachievable-reason">Unachievable: ${this.timeline.finale.achievabilityReason || 'Current trajectory diverges from this ending'}</span>` : ''}
+          </div>
+        </div>
+      `;
+      
+      finaleContainer.appendChild(finaleEl);
+      
+      // Add click handler for finale event
+      finaleEl.querySelector('.timeline-content').addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.showFinaleEventDetails(this.timeline.finale, e);
+      });
+    }
+    
     // Modify the click handlers for timeline content
     container.querySelectorAll('.timeline-content').forEach(content => {
       content.addEventListener('click', (e) => {
@@ -296,7 +346,8 @@ export class TimelineManager {
         // Get the event data
         const eventEl = content.closest('.timeline-event');
         const eventType = eventEl.classList.contains('past-event') ? 'past' : 
-                        eventEl.classList.contains('present-event') ? 'present' : 'future';
+                        eventEl.classList.contains('present-event') ? 'present' : 
+                        eventEl.classList.contains('future-event') ? 'future' : 'finale';
         
         // Determine which timeline item was clicked
         let eventData;
@@ -305,13 +356,19 @@ export class TimelineManager {
           eventData = this.timeline.past[index];
         } else if (eventType === 'present') {
           eventData = this.timeline.present;
-        } else {
+        } else if (eventType === 'future') {
           const index = Array.from(futureContainer.children).indexOf(eventEl);
           eventData = this.timeline.future[index];
+        } else {
+          eventData = this.timeline.finale;
         }
         
         // Show details in a tooltip panel
-        this.showTimelineEventDetails(eventData, eventType, e);
+        if (eventType === 'finale') {
+          this.showFinaleEventDetails(eventData, e);
+        } else {
+          this.showTimelineEventDetails(eventData, eventType, e);
+        }
       });
     });
     
@@ -386,6 +443,56 @@ export class TimelineManager {
       console.error("Error importing infoPanel module:", error);
       // Fallback to original createInfoPanel
       createInfoPanel(title, content, position);
+    });
+  }
+
+  // Show finale event details
+  showFinaleEventDetails(finaleEvent, clickEvent) {
+    import("./infoPanel.js").then(module => {
+      // Create title
+      const title = `Story Finale: ${finaleEvent.userProvided ? '(User Defined)' : '(AI Generated)'}`;
+      
+      // Build content
+      let content = `
+        <p><strong>Event:</strong> ${finaleEvent.event}</p>
+        <p>${finaleEvent.description || 'No detailed description available.'}</p>
+      `;
+      
+      if (finaleEvent.characters && (typeof finaleEvent.characters === 'string' || finaleEvent.characters.length)) {
+        content += `<h5>Key Characters:</h5>`;
+        if (typeof finaleEvent.characters === 'string') {
+          content += `<p><span class="highlight-character">${finaleEvent.characters}</span></p>`;
+        } else {
+          content += `<p>${finaleEvent.characters.map(c => `<span class="highlight-character">${c}</span>`).join(', ')}</p>`;
+        }
+      }
+      
+      if (finaleEvent.location) {
+        content += `<p><strong>Location:</strong> <span class="highlight-location">${finaleEvent.location}</span></p>`;
+      }
+      
+      if (finaleEvent.achievable === false) {
+        content += `
+          <div class="unachievable-finale">
+            <h5>⚠️ Currently Unachievable</h5>
+            <p>${finaleEvent.achievabilityReason || 'The current story trajectory makes this ending difficult to reach naturally.'}</p>
+            ${finaleEvent.userProvided ? 
+              `<p><em>Since this is a user-defined ending, the story will try to work toward it, but may not reach it exactly as specified.</em></p>` : 
+              `<p><em>The system will generate a new potential ending that aligns with the current narrative direction.</em></p>`}
+          </div>
+        `;
+      }
+      
+      // Get position based on the click event
+      const position = {
+        x: clickEvent.clientX,
+        y: clickEvent.clientY
+      };
+      
+      // Create the panel with content and position
+      module.createEnhancedInfoPanel(title, content, position);
+    }).catch(error => {
+      console.error("Error importing infoPanel module for finale:", error);
     });
   }
 

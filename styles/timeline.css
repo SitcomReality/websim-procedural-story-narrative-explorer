@@ -193,6 +193,79 @@
   display: none;
 }
 
+/* Finale event styling */
+.timeline-finale {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  position: relative;
+  margin-left: 15px;
+}
+
+.finale-event {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  max-width: 150px;
+  min-width: 120px;
+  align-self: flex-start;
+}
+
+.finale-point {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  border: 2px solid var(--color-bg);
+  z-index: 2;
+}
+
+.finale-content {
+  text-align: center;
+  padding: 10px 15px;
+  border-radius: 6px;
+  background-color: rgba(var(--color-accent-rgb), 0.15);
+  margin-top: 10px;
+  box-shadow: 0 2px 5px var(--color-shadow);
+  font-size: 0.9rem;
+  cursor: pointer;
+  position: relative;
+  border-left: 3px solid var(--color-accent);
+  font-weight: 500;
+}
+
+.finale-event.unachievable .finale-content {
+  text-decoration: line-through;
+  opacity: 0.7;
+  background-color: rgba(var(--color-accent-rgb), 0.05);
+  border-left: 3px solid var(--color-border);
+}
+
+.finale-event.unachievable .finale-point {
+  background-color: var(--color-bg-secondary);
+  border: 2px solid var(--color-border);
+}
+
+.unachievable-reason {
+  color: var(--color-text-secondary);
+  font-style: italic;
+  font-size: 0.8rem;
+}
+
+.unachievable-finale {
+  margin-top: 15px;
+  padding: 10px;
+  background-color: rgba(var(--color-primary-rgb), 0.1);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 4px;
+}
+
+.unachievable-finale h5 {
+  margin-top: 0;
+  color: var(--color-text-secondary);
+}
+
 /* Narrative choices styling */
 .narrative-choices {
   display: flex;

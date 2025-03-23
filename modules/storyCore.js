@@ -9,6 +9,7 @@ export class StoryCore {
     this.characters = [];
     this.settings = { ...CONFIG.initialSettings };
     this.relationships = [];
+    this.finaleEvent = null; // Store the intended ending
   }
 
   // Track events, locations, and characters
@@ -235,6 +236,128 @@ Continue the story with a compelling new page that advances the narrative. Intro
     return this.relationships.filter(r => 
       r.character1 === characterName || r.character2 === characterName
     );
+  }
+
+  // Add a new method to set or update the finale event
+  async setFinaleEvent(userProvided = false) {
+    try {
+      // If user provided is false, generate a finale based on current story state
+      if (!userProvided) {
+        const completion = await websim.chat.completions.create({
+          messages: [
+            {
+              role: "system",
+              content: `Based on the current story trajectory, predict a compelling finale or climax.
+              Consider all established characters, locations, and plot elements.
+              Respond with JSON in this format:
+              {
+                "event": "Brief description of the finale event",
+                "characters": ["characters involved"],
+                "location": "where it takes place",
+                "description": "detailed description of the finale",
+                "achievable": true
+              }`
+            },
+            {
+              role: "user",
+              content: `Current story context: ${this.pages.slice(-1)[0] || "Story beginning"}
+              
+              Characters: ${JSON.stringify(this.characters)}
+              Locations: ${JSON.stringify(this.locations)}
+              Past events: ${JSON.stringify(this.events)}
+              Story genre: ${this.settings.genre}
+              Story setting: ${this.settings.setting}
+              Story mood: ${this.settings.mood}`
+            }
+          ],
+          json: true
+        });
+        
+        try {
+          this.finaleEvent = JSON.parse(completion.content);
+          this.finaleEvent.userProvided = false;
+        } catch (parseError) {
+          console.error("Failed to parse finale event JSON:", parseError);
+          // Create a basic finale if parsing fails
+          this.finaleEvent = {
+            event: "Story reaches its conclusion",
+            description: "The narrative threads will resolve in a satisfying way",
+            achievable: true,
+            userProvided: false
+          };
+        }
+      } else {
+        // For future implementation: UI to let user define their own finale
+        // For now, just mark the current one (if it exists) as user-provided
+        if (this.finaleEvent) {
+          this.finaleEvent.userProvided = true;
+        }
+      }
+      
+      return this.finaleEvent;
+    } catch (error) {
+      console.error("Error setting finale event:", error);
+      return null;
+    }
+  }
+  
+  // Add a method to evaluate if the finale is still achievable
+  async evaluateFinaleAchievability() {
+    if (!this.finaleEvent) return true;
+    
+    try {
+      const completion = await websim.chat.completions.create({
+        messages: [
+          {
+            role: "system",
+            content: `Given the current story state and intended finale, determine if the finale is still plausibly achievable.
+            Consider narrative coherence, character motivations, and plot trajectory.
+            Respond with JSON in this format:
+            {
+              "achievable": boolean,
+              "reason": "explanation of why it is or isn't achievable",
+              "alternativeFinale": "suggestion for an alternative finale if original is unachievable"
+            }`
+          },
+          {
+            role: "user",
+            content: `Current story context: ${this.pages.slice(-1)[0] || "Story beginning"}
+            
+            Characters: ${JSON.stringify(this.characters)}
+            Locations: ${JSON.stringify(this.locations)}
+            Past events: ${JSON.stringify(this.events)}
+            
+            Intended finale: ${this.finaleEvent.event}
+            Finale details: ${this.finaleEvent.description || ""}`
+          }
+        ],
+        json: true
+      });
+      
+      let result;
+      try {
+        result = JSON.parse(completion.content);
+      } catch (parseError) {
+        console.error("Failed to parse finale achievability JSON:", parseError);
+        return { achievable: true, reason: "Error evaluating achievability" };
+      }
+      
+      // Update the finale achievability
+      this.finaleEvent.achievable = result.achievable;
+      this.finaleEvent.achievabilityReason = result.reason;
+      
+      // If user didn't provide the finale and it's not achievable, replace it
+      if (!this.finaleEvent.userProvided && !result.achievable && result.alternativeFinale) {
+        this.finaleEvent.event = result.alternativeFinale;
+        this.finaleEvent.description = `Updated finale: ${result.alternativeFinale}`;
+        this.finaleEvent.achievable = true;
+      }
+      
+      return result;
+    } catch (error) {
+      console.error("Error evaluating finale achievability:", error);
+      return { achievable: true, reason: "Error in evaluation" };
+    }
   }
 }
 

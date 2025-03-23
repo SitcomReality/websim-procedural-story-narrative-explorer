@@ -10,18 +10,26 @@ export class NarrativeChoices {
   // Generate a set of narrative choices for the current story point
   async generateChoices() {
     try {
+      // Add reference to finale for choice generation
+      const finaleContext = storyCoreInstance.finaleEvent ? 
+        `Intended finale: ${storyCoreInstance.finaleEvent.event}
+        Finale achievable: ${storyCoreInstance.finaleEvent.achievable}` : 
+        'No specific finale defined';
+      
       const completion = await websim.chat.completions.create({
         messages: [
           {
             role: "system",
             content: `Generate 3 narrative choices for how the story could continue.
             Each choice should offer a distinct direction while remaining consistent with established characters and setting.
+            If an intended finale exists, at least one choice should help progress toward that finale.
             Respond with JSON in this format:
             [
               {
                 "choice": "Brief description of choice",
                 "effect": "How this would affect the narrative",
-                "direction": "tone shift or narrative direction"
+                "direction": "tone shift or narrative direction",
+                "toward_finale": boolean (if applicable)
               }
             ]`
           },
@@ -34,7 +42,9 @@ export class NarrativeChoices {
             Past events: ${JSON.stringify(storyCoreInstance.events)}
             Story genre: ${storyCoreInstance.settings.genre}
             Story setting: ${storyCoreInstance.settings.setting}
-            Story mood: ${storyCoreInstance.settings.mood}`
+            Story mood: ${storyCoreInstance.settings.mood}
+            
+            ${finaleContext}`
           }
         ],
         json: true
@@ -164,12 +174,13 @@ export class NarrativeChoices {
     // Add narrative choice buttons
     this.currentChoices.forEach((choice, index) => {
       const choiceBtn = document.createElement("button");
-      choiceBtn.className = "choice-btn";
+      choiceBtn.className = `choice-btn ${choice.toward_finale ? 'toward-finale' : ''}`;
       choiceBtn.innerHTML = `
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 12h14M12 5l7 7-7 7"/>
         </svg>
         ${choice.choice}
+        ${choice.toward_finale ? '<span class="toward-finale-indicator">→ Finale</span>' : ''}
       `;
       choiceBtn.title = choice.effect;
       choiceBtn.addEventListener("click", () => {

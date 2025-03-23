@@ -161,6 +161,11 @@ async function initializeTimelineView(container) {
   // Initialize the timeline if not already done
   await timelineManagerInstance.initializeTimeline();
   
+  // If no finale exists and it's enabled, generate one
+  if (CONFIG.timelineSettings.enableFinaleEvent && !storyCoreInstance.finaleEvent) {
+    await storyCoreInstance.setFinaleEvent();
+  }
+  
   // Render the timeline to the container
   timelineManagerInstance.renderTimeline(container);
   

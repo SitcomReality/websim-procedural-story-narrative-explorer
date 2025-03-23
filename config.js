@@ -28,7 +28,8 @@ export const CONFIG = {
   timelineSettings: {
     futurePredictionCount: 5,    // Number of future events to predict
     pastEventsDisplayed: 5,      // Number of past events to show in timeline
-    showImportanceIndicator: true // Whether to show event importance
+    showImportanceIndicator: true, // Whether to show event importance
+    enableFinaleEvent: true       // Whether to show the finale event
   },
   // Configuration for narrative choices
   narrativeSettings: {
