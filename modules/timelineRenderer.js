@@ -13,13 +13,6 @@ export function renderTimeline(timelineData, container) {
   
   container.innerHTML = `
     <div class="timeline-resize-handle" title="Drag to resize"></div>
-    <button class="timeline-collapse-toggle">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="7 11 12 6 17 11"></polyline>
-        <polyline points="7 17 12 12 17 17"></polyline>
-      </svg>
-      Minimize
-    </button>
     <div class="timeline-container">
       <h3 class="timeline-title">Story Timeline</h3>
       <div class="timeline-track">
@@ -110,7 +103,6 @@ function renderPastEvents(pastEvents, container) {
       const eventEl = document.createElement('div');
       eventEl.className = 'timeline-event past-event';
       eventEl.innerHTML = `
-        <div class="timeline-point"></div>
         <div class="timeline-content">
           <span class="timeline-page">Page ${event.pageIndex + 1}</span>
           <p>${event.summary}</p>
@@ -128,7 +120,6 @@ function renderPastEvents(pastEvents, container) {
     const emptyPast = document.createElement('div');
     emptyPast.className = 'timeline-event empty-event';
     emptyPast.innerHTML = `
-      <div class="timeline-point"></div>
       <div class="timeline-content">
         <p>No past events</p>
       </div>
@@ -143,7 +134,6 @@ function renderPresentEvent(presentEvent, container) {
     const presentEl = document.createElement('div');
     presentEl.className = 'timeline-event present-event';
     presentEl.innerHTML = `
-      <div class="timeline-point present-point"></div>
       <div class="timeline-content">
         <span class="timeline-page">Current</span>
         <p>${presentEvent.summary || "Present moment"}</p>
@@ -161,7 +151,6 @@ function renderPresentEvent(presentEvent, container) {
     const emptyPresent = document.createElement('div');
     emptyPresent.className = 'timeline-event present-event';
     emptyPresent.innerHTML = `
-      <div class="timeline-point present-point"></div>
       <div class="timeline-content">
         <span class="timeline-page">Current</span>
         <p>Story beginning</p>
@@ -178,7 +167,6 @@ function renderFutureEvents(futureEvents, container) {
       const eventEl = document.createElement('div');
       eventEl.className = 'timeline-event future-event';
       eventEl.innerHTML = `
-        <div class="timeline-point"></div>
         <div class="timeline-content">
           <span class="timeline-page">In ${event.pagesAway} page${event.pagesAway !== 1 ? 's' : ''}</span>
           <p>${event.event}</p>
@@ -197,7 +185,6 @@ function renderFutureEvents(futureEvents, container) {
     const emptyFuture = document.createElement('div');
     emptyFuture.className = 'timeline-event empty-event';
     emptyFuture.innerHTML = `
-      <div class="timeline-point"></div>
       <div class="timeline-content">
         <p>Future predictions loading...</p>
       </div>
@@ -211,7 +198,6 @@ function renderFinaleEvent(finaleEvent, finaleContainer) {
   const finaleEl = document.createElement('div');
   finaleEl.className = `timeline-event finale-event ${finaleEvent.achievable ? 'achievable' : 'unachievable'}`;
   finaleEl.innerHTML = `
-    <div class="timeline-point finale-point"></div>
     <div class="timeline-content finale-content">
       <span class="timeline-page">Finale</span>
       <p>${finaleEvent.event}</p>
@@ -381,7 +367,6 @@ function showFinaleEventDetails(finaleEvent, clickEvent) {
 function setupTimelineResize(container) {
   const timelineWrapper = container.closest('.timeline-container-wrapper');
   const resizeHandle = container.querySelector('.timeline-resize-handle');
-  const collapseToggle = container.querySelector('.timeline-collapse-toggle');
   
   let startY, startHeight;
   
@@ -406,29 +391,6 @@ function setupTimelineResize(container) {
     document.documentElement.removeEventListener('mousemove', onMouseMove);
     document.documentElement.removeEventListener('mouseup', onMouseUp);
   }
-  
-  // Handle collapse/expand
-  collapseToggle.addEventListener('click', () => {
-    const isMinimized = timelineWrapper.classList.toggle('minimized-timeline');
-    
-    // Update button text and icon
-    if (isMinimized) {
-      collapseToggle.innerHTML = `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="7 13 12 18 17 13"></polyline>
-        </svg>
-        Expand
-      `;
-    } else {
-      collapseToggle.innerHTML = `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="7 11 12 6 17 11"></polyline>
-          <polyline points="7 17 12 12 17 17"></polyline>
-        </svg>
-        Minimize
-      `;
-    }
-  });
   
   resizeHandle.addEventListener('mousedown', onMouseDown);
 }

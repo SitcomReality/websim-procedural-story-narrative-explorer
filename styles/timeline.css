@@ -82,6 +82,16 @@
   min-width: 90px;
   align-self: flex-start;
   flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.timeline-event:hover {
+  transform: translateY(-2px);
+}
+
+.timeline-event:hover .timeline-content {
+  background-color: var(--color-bg-secondary);
+  box-shadow: 0 3px 8px var(--color-shadow);
 }
 
 .timeline-point {
@@ -110,6 +120,7 @@
   cursor: pointer;
   position: relative;
   color: var(--color-ui-text);
+  transition: all 0.2s ease;
 }
 
 .timeline-content.expanded {
@@ -149,6 +160,10 @@
   background-color: rgba(var(--color-primary-rgb), 0.1);
 }
 
+.future-event .timeline-content:hover {
+  background-color: rgba(var(--color-primary-rgb), 0.2);
+}
+
 .future-event .timeline-point {
   background-color: var(--color-bg-secondary);
   border: 2px solid var(--color-primary);
@@ -186,19 +201,7 @@
 }
 
 .timeline-collapse-toggle {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  background: transparent;
-  border: none;
-  color: var(--color-ui-text);
-  cursor: pointer;
-  padding: 5px;
-  box-shadow: none;
-  font-size: 0.8rem;
-  display: flex;
-  align-items: center;
-  gap: 5px;
+  display: none;
 }
 
 .timeline-collapse-toggle:hover {
@@ -273,6 +276,10 @@
   border-left: 3px solid var(--color-accent);
   font-weight: 500;
   color: var(--color-bg);
+}
+
+.finale-content:hover {
+  background-color: rgba(var(--color-accent-rgb), 1);
 }
 
 body.dark-mode .finale-content {
