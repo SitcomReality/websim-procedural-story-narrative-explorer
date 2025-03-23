@@ -155,6 +155,9 @@ function activateTab(tabId) {
 }
 
 async function initializeTimelineView(container) {
+  // Add loading indication before we start
+  container.innerHTML = `<div class="timeline-loading">Loading timeline...</div>`;
+  
   // Initialize the timeline if not already done
   await timelineManagerInstance.initializeTimeline();
   
