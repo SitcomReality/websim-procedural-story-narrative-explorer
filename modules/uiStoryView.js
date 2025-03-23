@@ -148,6 +148,7 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
       if (choiceIndex === -1) {
         // Director's choice (standard flow)
         newPage = await storyCoreInstance.generateNextPage();
+        storyCoreInstance.addPage(newPage); // This line was missing - we need to add the page to the story
         
         // Update timeline after page turn
         await timelineManagerInstance.updateTimelineAfterPageTurn();
@@ -169,13 +170,19 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
       // Generate new choices for the next page
       await narrativeChoicesInstance.generateChoices();
       
-      const handleChoiceSelection = async (idx) => {
-        loadingIndicator.style.display = "flex";
-        container.style.display = "none";
-        // Rest of the handler code would be here
-      };
-      
-      narrativeChoicesInstance.renderChoices(container, handleChoiceSelection);
+      narrativeChoicesInstance.renderChoices(container, (idx) => {
+        // Use the current function scope instead of creating a new function
+        const choiceHandler = async (index) => {
+          loadingIndicator.style.display = "flex";
+          container.style.display = "none";
+          
+          // The rest of the handler logic continues in the parent function
+          // This prevents recursive creation of functions with the same code
+          initializeNarrativeChoices(container, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
+        };
+        
+        choiceHandler(idx);
+      });
       
       saveStory();
     } catch (error) {
