@@ -2,6 +2,7 @@ import { storyCoreInstance } from "./storyCore.js";
 import { saveStory } from "./storyStorage.js";
 import { timelineManagerInstance } from "./timelineManager.js";
 import { narrativeChoicesInstance } from "./narrativeChoices.js";
+import { createInfoPanel, getOptimalPanelPosition } from "./uiInfoPanel.js";
 
 export function initStoryView() {
   const storyView = document.getElementById("story-view");
@@ -329,26 +330,15 @@ function updateElementsList() {
   }
 }
 
-function createInfoPanel(title) {
-  const panel = document.createElement("div");
-  panel.className = "info-panel";
-  panel.innerHTML = `
-    <div class="info-panel-header">
-      <h4>${title}</h4>
-      <button class="close-button">Close</button>
-    </div>
-    <div class="info-panel-content"></div>
-  `;
-  return panel;
+function capitalize(s) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 function showElementDetails(item, elementType) {
-  // Remove any existing info panels
-  document.querySelectorAll(".info-panel").forEach(panel => panel.remove());
+  // Create tooltip panel title
+  const title = `${elementType === "characters" ? "Character" : elementType === "locations" ? "Location" : "Event"}: ${item.name}`;
   
-  // Create tooltip panel
-  const panel = createInfoPanel(`${elementType === "characters" ? "Character" : elementType === "locations" ? "Location" : "Event"}: ${item.name}`);
-  
+  // Create content
   let content = `<p>${item.description || "No description available."}</p>`;
   
   // For characters, show their relationships
@@ -369,35 +359,9 @@ function showElementDetails(item, elementType) {
     }
   }
   
-  panel.querySelector('.info-panel-content').innerHTML = content;
+  // Get optimal position relative to the clicked element
+  const position = getOptimalPanelPosition(event.target);
   
-  // Position panel next to the element
-  const element = event.target;
-  const rect = element.getBoundingClientRect();
-  
-  // Position to the right of the element if possible, otherwise to the left
-  const spaceRight = window.innerWidth - rect.right;
-  const panelWidth = 350; // max-width from CSS
-  
-  if (spaceRight >= panelWidth + 20) {
-    panel.style.left = `${rect.right + 10}px`;
-  } else {
-    panel.style.right = `${window.innerWidth - rect.left + 10}px`;
-  }
-  
-  panel.style.top = `${rect.top}px`;
-  
-  // Ensure panel doesn't go off-screen vertically
-  setTimeout(() => {
-    const panelRect = panel.getBoundingClientRect();
-    if (panelRect.bottom > window.innerHeight) {
-      panel.style.top = `${window.innerHeight - panelRect.height - 20}px`;
-    }
-  }, 0);
-
-  document.body.appendChild(panel);
-}
-
-function capitalize(s) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  // Create the panel
+  createInfoPanel(title, content, position);
 }

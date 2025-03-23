@@ -172,62 +172,6 @@ main {
   position: relative;
 }
 
-/* Tooltip panel styling */
-.info-panel {
-  position: absolute;
-  background-color: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  box-shadow: 0 5px 15px var(--color-shadow);
-  padding: 15px;
-  max-width: 350px;
-  z-index: 1000;
-  animation: fadeIn 0.2s ease;
-}
-
-.info-panel h4 {
-  margin-top: 0;
-  color: var(--color-primary);
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: 8px;
-  font-size: 1.1rem;
-}
-
-.info-panel-content {
-  max-height: 350px;
-  overflow-y: auto;
-}
-
-.info-panel-close {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  font-size: 18px;
-  color: var(--color-text-secondary);
-  box-shadow: none;
-  padding: 0;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.info-panel-close:hover {
-  color: var(--color-text);
-  background: transparent;
-  transform: none;
-  box-shadow: none;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 /* Highlight styles for story elements */
 .highlight-character {
   color: var(--color-primary);

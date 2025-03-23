@@ -1,5 +1,6 @@
 import { storyCoreInstance } from "./storyCore.js";
 import { CONFIG } from "../config.js";
+import { createInfoPanel, getOptimalPanelPosition } from "./uiInfoPanel.js";
 
 export class TimelineManager {
   constructor() {
@@ -251,10 +252,7 @@ export class TimelineManager {
 
   // Show timeline event details
   showTimelineEventDetails(event, eventType, clickEvent) {
-    // Remove any existing info panels
-    document.querySelectorAll(".info-panel").forEach(panel => panel.remove());
-    
-    // Create info panel
+    // Create info panel content
     let title;
     if (eventType === 'past') {
       title = `Past Event - Page ${event.pageIndex + 1}`;
@@ -263,8 +261,6 @@ export class TimelineManager {
     } else {
       title = `Future Event (${event.pagesAway} page${event.pagesAway !== 1 ? 's' : ''} ahead)`;
     }
-    
-    const panel = createInfoPanel(title);
     
     // Build content based on event type
     let content = '';
@@ -296,29 +292,17 @@ export class TimelineManager {
       }
     }
     
-    panel.querySelector('.info-panel-content').innerHTML = content;
-    
-    // Position the panel
+    // Get optimal position based on the click target
     const rect = clickEvent.target.getBoundingClientRect();
+    const position = {
+      left: rect.left,
+      bottom: window.innerHeight - rect.top + 10
+    };
     
-    // Position above the timeline item
-    panel.style.left = `${rect.left}px`;
-    panel.style.bottom = `${window.innerHeight - rect.top + 10}px`;
-    
-    // Ensure panel doesn't go off-screen horizontally
-    setTimeout(() => {
-      const panelRect = panel.getBoundingClientRect();
-      if (panelRect.right > window.innerWidth) {
-        panel.style.left = `${window.innerWidth - panelRect.width - 20}px`;
-      }
-      if (panelRect.left < 0) {
-        panel.style.left = '20px';
-      }
-    }, 0);
-    
-    document.body.appendChild(panel);
+    // Create the panel with content and position
+    createInfoPanel(title, content, position);
   }
-  
+
   // Setup timeline resize handler
   setupTimelineResize(container) {
     const timelineWrapper = container.closest('.timeline-container-wrapper');
