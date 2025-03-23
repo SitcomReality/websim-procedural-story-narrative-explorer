@@ -4,12 +4,11 @@
   background-color: var(--color-panel-bg);
   padding: 20px;
   overflow-y: auto;
-  transition: all var(--transition-speed) ease, width var(--transition-speed) ease;
+  transition: all var(--transition-speed) ease;
   position: relative;
-  width: 300px;  /* Add explicit width that can be changed when collapsed */
 }
 
-/* New resize handle styles */
+/* Toggle handle styles */
 .elements-resize-handle {
   position: absolute;
   top: 0;
@@ -17,12 +16,17 @@
   left: 0;
   width: 5px;
   background-color: transparent;
-  cursor: ew-resize;
+  cursor: pointer;
   z-index: 100;
+  transition: background-color var(--transition-speed) ease;
 }
 
 .elements-resize-handle:hover {
   background-color: rgba(var(--color-primary-rgb), 0.2);
+}
+
+.elements-resize-handle.collapsed {
+  background-color: rgba(var(--color-primary-rgb), 0.3);
 }
 
 #story-elements h2 {

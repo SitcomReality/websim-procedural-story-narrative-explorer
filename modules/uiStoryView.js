@@ -20,11 +20,11 @@ export function initStoryView() {
   const elementsPanel = document.getElementById("story-elements");
   const resizeHandle = document.createElement("div");
   resizeHandle.className = "elements-resize-handle";
-  resizeHandle.title = "Drag to resize";
+  resizeHandle.title = "Click to toggle sidebar size";
   elementsPanel.appendChild(resizeHandle);
   
-  // Setup resizing functionality for elements panel
-  setupElementsPanelResize(elementsPanel, resizeHandle);
+  // Setup toggle functionality for elements panel
+  setupElementsPanelToggle(elementsPanel, resizeHandle);
 
   // Create tabs container 
   const tabsContainer = document.createElement("div");
@@ -403,58 +403,24 @@ function capitalize(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-function setupElementsPanelResize(elementsPanel, resizeHandle) {
-  let startX, startWidth;
+function setupElementsPanelToggle(elementsPanel, resizeHandle) {
+  let isCollapsed = false;
   
-  function onMouseDown(e) {
-    console.log("Resize handle mousedown detected!", {
-      elementsPanel,
-      resizeHandlePosition: resizeHandle.getBoundingClientRect(),
-      mouseX: e.clientX,
-      mouseY: e.clientY,
-      panelWidth: parseInt(document.defaultView.getComputedStyle(elementsPanel).width, 10)
-    });
+  resizeHandle.addEventListener('click', () => {
+    isCollapsed = !isCollapsed;
     
-    startX = e.clientX;
-    startWidth = parseInt(document.defaultView.getComputedStyle(elementsPanel).width, 10);
+    const storyView = document.getElementById('story-view');
     
-    document.documentElement.addEventListener('mousemove', onMouseMove);
-    document.documentElement.addEventListener('mouseup', onMouseUp);
-    
-    e.preventDefault(); // Prevent text selection during drag
-  }
-  
-  function onMouseMove(e) {
-    // Fix: Change how width is calculated - since resize handle is on left, 
-    // moving left (decreasing X) should increase width
-    const newWidth = startWidth - (e.clientX - startX);
-    
-    console.log("Resize move:", { 
-      startX, 
-      currentX: e.clientX, 
-      startWidth, 
-      calculatedWidth: newWidth,
-      delta: e.clientX - startX, 
-      actualCurrentWidth: parseInt(document.defaultView.getComputedStyle(elementsPanel).width, 10) 
-    });
-    
-    if (newWidth > 100 && newWidth < window.innerWidth / 2) {
-      // Apply the width directly to the element
-      elementsPanel.style.width = `${newWidth}px`;
-      
-      // Force a reflow to see the change immediately
-      elementsPanel.offsetWidth;
-      
-      console.log("Width applied:", newWidth, "Current width now:", 
-                 parseInt(document.defaultView.getComputedStyle(elementsPanel).width, 10));
+    if (isCollapsed) {
+      // Collapse the sidebar
+      elementsPanel.style.flex = "0.05";
+      storyView.style.flex = "15";
+      resizeHandle.classList.add('collapsed');
+    } else {
+      // Expand the sidebar
+      elementsPanel.style.flex = "1";
+      storyView.style.flex = "3";
+      resizeHandle.classList.remove('collapsed');
     }
-  }
-  
-  function onMouseUp() {
-    console.log("Resize handle mouseup - removing listeners");
-    document.documentElement.removeEventListener('mousemove', onMouseMove);
-    document.documentElement.removeEventListener('mouseup', onMouseUp);
-  }
-  
-  resizeHandle.addEventListener('mousedown', onMouseDown);
+  });
 }
