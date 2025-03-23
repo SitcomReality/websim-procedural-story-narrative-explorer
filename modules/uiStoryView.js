@@ -23,14 +23,17 @@ export function initStoryView() {
   toggleBtn.innerHTML = "▶";  
   toggleBtn.title = "Toggle panel";
   toggleBtn.addEventListener("click", () => {
-    elementsPanel.classList.toggle("collapsed");
-    toggleBtn.innerHTML = elementsPanel.classList.contains("collapsed") ? "◀" : "▶";  
+    const isCollapsed = elementsPanel.classList.toggle("collapsed");
+    toggleBtn.innerHTML = isCollapsed ? "◀" : "▶";  
+    
     // Update toggle button position based on panel width
-    if (elementsPanel.classList.contains("collapsed")) {
+    if (isCollapsed) {
       toggleBtn.style.right = "0px";
+      console.log("Panel collapsed, setting button to right: 0px");
     } else {
       const panelWidth = elementsPanel.getBoundingClientRect().width;
       toggleBtn.style.right = `${panelWidth}px`;
+      console.log(`Panel expanded, setting button to right: ${panelWidth}px`);
     }
   });
 
@@ -38,6 +41,7 @@ export function initStoryView() {
   setTimeout(() => {
     const panelWidth = elementsPanel.getBoundingClientRect().width;
     toggleBtn.style.right = `${panelWidth}px`;
+    console.log(`Initial button position set to right: ${panelWidth}px`);
   }, 100);
 
   elementsPanel.appendChild(toggleBtn);
