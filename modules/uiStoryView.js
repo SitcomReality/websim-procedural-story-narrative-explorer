@@ -154,7 +154,19 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
   
   // Get the current active tab to place the choices
   const activeTabPane = document.querySelector('.tab-pane.active');
+  if (!activeTabPane) {
+    console.warn("No active tab pane found, creating a default one");
+    const defaultTabPane = createNewTab(1, "Starting a new story...", tabsHeader, tabsContent);
+    activateTab(0);
+    return; // Re-initialize later when elements are available
+  }
+  
   const activeChoicesContainer = activeTabPane.querySelector('.narrative-choices');
+  if (!activeChoicesContainer) {
+    console.warn("No choices container found in active tab");
+    return;
+  }
+  
   activeChoicesContainer.style.display = "flex"; // Make visible
   
   // Render choices to the container inside the active tab
@@ -208,7 +220,6 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
       // Generate new choices for the next page
       const newChoices = await narrativeChoicesInstance.generateChoices();
       
-      // FIXED: Removed the recursive call pattern that caused the issue
       narrativeChoicesInstance.renderChoices(newChoicesContainer, (nextChoiceIndex) => {
         // This will be handled by a fresh call to initializeNarrativeChoices
         // when the user clicks a choice button

@@ -240,7 +240,7 @@ export class TimelineManager {
       presentContainer.appendChild(emptyPresent);
     }
     
-    // Render future events
+    // Render future events with null check
     if (Array.isArray(this.timeline.future) && this.timeline.future.length > 0) {
       this.timeline.future.forEach((event, index) => {
         const eventEl = document.createElement('div');
