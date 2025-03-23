@@ -407,6 +407,14 @@ function setupElementsPanelResize(elementsPanel, resizeHandle) {
   let startX, startWidth;
   
   function onMouseDown(e) {
+    console.log("Resize handle mousedown detected!", {
+      elementsPanel,
+      resizeHandlePosition: resizeHandle.getBoundingClientRect(),
+      mouseX: e.clientX,
+      mouseY: e.clientY,
+      panelWidth: parseInt(document.defaultView.getComputedStyle(elementsPanel).width, 10)
+    });
+    
     startX = e.clientX;
     startWidth = parseInt(document.defaultView.getComputedStyle(elementsPanel).width, 10);
     
@@ -418,12 +426,21 @@ function setupElementsPanelResize(elementsPanel, resizeHandle) {
   
   function onMouseMove(e) {
     const newWidth = startWidth - (e.clientX - startX);
+    console.log("Resize move:", { 
+      startX, 
+      currentX: e.clientX, 
+      startWidth, 
+      calculatedWidth: newWidth,
+      delta: e.clientX - startX 
+    });
+    
     if (newWidth > 100 && newWidth < window.innerWidth / 2) {
       elementsPanel.style.width = `${newWidth}px`;
     }
   }
   
   function onMouseUp() {
+    console.log("Resize handle mouseup - removing listeners");
     document.documentElement.removeEventListener('mousemove', onMouseMove);
     document.documentElement.removeEventListener('mouseup', onMouseUp);
   }
