@@ -90,6 +90,10 @@ export function initStorySetupWizard(container, onComplete, onCancel, templateSt
     genre: CONFIG.initialSettings.genre,
     setting: CONFIG.initialSettings.setting,
     mood: CONFIG.initialSettings.mood,
+    archetypes: CONFIG.initialSettings.archetypes || [],
+    themes: CONFIG.initialSettings.themes || [],
+    proseStyle: CONFIG.initialSettings.proseStyle || [],
+    initialNotes: CONFIG.initialSettings.initialNotes || "",
     introduction: "",
     characters: [],
     locations: [],
@@ -188,12 +192,32 @@ export function initStorySetupWizard(container, onComplete, onCancel, templateSt
   // Data saving functions for each step
   function saveBasicsData() {
     storyData.title = document.getElementById('story-title')?.value || CONFIG.defaultTitle;
-    storyData.genre = document.getElementById('story-genre')?.value || CONFIG.initialSettings.genre;
-    storyData.setting = document.getElementById('story-setting')?.value || CONFIG.initialSettings.setting;
-    storyData.mood = document.getElementById('story-mood')?.value || CONFIG.initialSettings.mood;
+    
+    // Get checkbox selections
+    const getSelectedCheckboxValues = (selector) => {
+      const checkboxes = document.querySelectorAll(selector + ':checked');
+      return Array.from(checkboxes).map(checkbox => checkbox.value);
+    };
+    
+    storyData.genre = getSelectedCheckboxValues('.genre-checkbox');
+    storyData.setting = getSelectedCheckboxValues('.setting-checkbox');
+    storyData.mood = getSelectedCheckboxValues('.mood-checkbox');
+    storyData.archetypes = getSelectedCheckboxValues('.archetype-checkbox');
+    storyData.themes = getSelectedCheckboxValues('.theme-checkbox');
+    storyData.proseStyle = getSelectedCheckboxValues('.prose-style-checkbox');
+    
+    // Custom fields
     storyData.customGenre = document.getElementById('custom-genre')?.value || '';
     storyData.customSetting = document.getElementById('custom-setting')?.value || '';
     storyData.customMood = document.getElementById('custom-mood')?.value || '';
+    
+    // Initial notes
+    storyData.initialNotes = document.getElementById('initial-notes')?.value || '';
+    
+    // Fallback if nothing selected
+    if (storyData.genre.length === 0) storyData.genre = [CONFIG.initialSettings.genre[0]];
+    if (storyData.setting.length === 0) storyData.setting = [CONFIG.initialSettings.setting[0]];
+    if (storyData.mood.length === 0) storyData.mood = [CONFIG.initialSettings.mood[0]];
   }
   
   function saveIntroductionData() {
@@ -300,9 +324,9 @@ export function initStorySetupWizard(container, onComplete, onCancel, templateSt
       // Create the new story with basic settings
       const settings = {
         title: storyData.title,
-        genre: storyData.customGenre || storyData.genre,
-        setting: storyData.customSetting || storyData.setting,
-        mood: storyData.customMood || storyData.mood
+        genre: storyData.customGenre || (Array.isArray(storyData.genre) ? storyData.genre.join(', ') : storyData.genre),
+        setting: storyData.customSetting || (Array.isArray(storyData.setting) ? storyData.setting.join(', ') : storyData.setting),
+        mood: storyData.customMood || (Array.isArray(storyData.mood) ? storyData.mood.join(', ') : storyData.mood)
       };
       
       // Create the story and setup all elements first
@@ -520,55 +544,93 @@ function createBasicsStep(container, storyData) {
         <input type="text" id="story-title" value="${storyData.title}" placeholder="Enter a title for your story">
       </div>
       
-      <div class="form-row">
-        <div class="form-group">
-          <label for="story-genre">Genre</label>
-          <select id="story-genre">
-            <option value="custom">Custom Genre</option>
-            ${CONFIG.genres.map(genre => 
-              `<option value="${genre}" ${storyData.genre === genre ? "selected" : ""}>${capitalize(genre)}</option>`
-            ).join('')}
-          </select>
+      <div class="form-group">
+        <label>Genre (Select multiple if desired)</label>
+        <div class="checkbox-container">
+          ${CONFIG.genres.map(genre => 
+            `<label class="checkbox-label">
+              <input type="checkbox" class="genre-checkbox" value="${genre}" ${storyData.genre && storyData.genre.includes(genre) ? "checked" : ""}>
+              ${capitalize(genre)}
+            </label>`
+          ).join('')}
         </div>
-        
-        <div class="form-group custom-field ${storyData.genre === 'custom' ? '' : 'hidden'}" id="custom-genre-group">
+        <div class="form-group custom-field" id="custom-genre-group">
           <label for="custom-genre">Custom Genre</label>
           <input type="text" id="custom-genre" value="${storyData.customGenre || ''}" placeholder="Describe your custom genre">
         </div>
       </div>
       
-      <div class="form-row">
-        <div class="form-group">
-          <label for="story-setting">Setting</label>
-          <select id="story-setting">
-            <option value="custom">Custom Setting</option>
-            ${CONFIG.settings.map(setting => 
-              `<option value="${setting}" ${storyData.setting === setting ? "selected" : ""}>${capitalize(setting)}</option>`
-            ).join('')}
-          </select>
+      <div class="form-group">
+        <label>Setting (Select multiple if desired)</label>
+        <div class="checkbox-container">
+          ${CONFIG.settings.map(setting => 
+            `<label class="checkbox-label">
+              <input type="checkbox" class="setting-checkbox" value="${setting}" ${storyData.setting && storyData.setting.includes(setting) ? "checked" : ""}>
+              ${capitalize(setting)}
+            </label>`
+          ).join('')}
         </div>
-        
-        <div class="form-group custom-field ${storyData.setting === 'custom' ? '' : 'hidden'}" id="custom-setting-group">
+        <div class="form-group custom-field" id="custom-setting-group">
           <label for="custom-setting">Custom Setting</label>
           <input type="text" id="custom-setting" value="${storyData.customSetting || ''}" placeholder="Describe your custom setting">
         </div>
       </div>
       
-      <div class="form-row">
-        <div class="form-group">
-          <label for="story-mood">Mood</label>
-          <select id="story-mood">
-            <option value="custom">Custom Mood</option>
-            ${CONFIG.moods.map(mood => 
-              `<option value="${mood}" ${storyData.mood === mood ? "selected" : ""}>${capitalize(mood)}</option>`
-            ).join('')}
-          </select>
+      <div class="form-group">
+        <label>Mood (Select multiple if desired)</label>
+        <div class="checkbox-container">
+          ${CONFIG.moods.map(mood => 
+            `<label class="checkbox-label">
+              <input type="checkbox" class="mood-checkbox" value="${mood}" ${storyData.mood && storyData.mood.includes(mood) ? "checked" : ""}>
+              ${capitalize(mood)}
+            </label>`
+          ).join('')}
         </div>
-        
-        <div class="form-group custom-field ${storyData.mood === 'custom' ? '' : 'hidden'}" id="custom-mood-group">
+        <div class="form-group custom-field" id="custom-mood-group">
           <label for="custom-mood">Custom Mood</label>
           <input type="text" id="custom-mood" value="${storyData.customMood || ''}" placeholder="Describe your custom mood">
         </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Narrative Archetypes (Optional)</label>
+        <div class="checkbox-container">
+          ${CONFIG.archetypes.map(archetype => 
+            `<label class="checkbox-label">
+              <input type="checkbox" class="archetype-checkbox" value="${archetype}" ${storyData.archetypes && storyData.archetypes.includes(archetype) ? "checked" : ""}>
+              ${capitalize(archetype)}
+            </label>`
+          ).join('')}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Themes (Optional)</label>
+        <div class="checkbox-container">
+          ${CONFIG.themes.map(theme => 
+            `<label class="checkbox-label">
+              <input type="checkbox" class="theme-checkbox" value="${theme}" ${storyData.themes && storyData.themes.includes(theme) ? "checked" : ""}>
+              ${capitalize(theme)}
+            </label>`
+          ).join('')}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Prose Style (Optional)</label>
+        <div class="checkbox-container">
+          ${CONFIG.proseStyles.map(style => 
+            `<label class="checkbox-label">
+              <input type="checkbox" class="prose-style-checkbox" value="${style}" ${storyData.proseStyle && storyData.proseStyle.includes(style) ? "checked" : ""}>
+              ${capitalize(style)}
+            </label>`
+          ).join('')}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="initial-notes">Initial Notes (Optional)</label>
+        <textarea id="initial-notes" rows="4" placeholder="Add any additional notes or details for the AI to consider...">${storyData.initialNotes || ''}</textarea>
       </div>
       
       <div class="form-tip">
@@ -582,22 +644,7 @@ function createBasicsStep(container, storyData) {
     </div>
   `;
   
-  // Toggle custom fields visibility based on selection
-  const genreSelect = container.querySelector('#story-genre');
-  const settingSelect = container.querySelector('#story-setting');
-  const moodSelect = container.querySelector('#story-mood');
-  
-  genreSelect.addEventListener('change', function() {
-    container.querySelector('#custom-genre-group').classList.toggle('hidden', this.value !== 'custom');
-  });
-  
-  settingSelect.addEventListener('change', function() {
-    container.querySelector('#custom-setting-group').classList.toggle('hidden', this.value !== 'custom');
-  });
-  
-  moodSelect.addEventListener('change', function() {
-    container.querySelector('#custom-mood-group').classList.toggle('hidden', this.value !== 'custom');
-  });
+  // ... existing code (handle custom fields if needed) ...
 }
 
 // STEP 2: Introduction text
@@ -656,7 +703,7 @@ function createIntroductionStep(container, storyData) {
           },
           {
             role: "user",
-            content: `Generate an introduction for a ${storyData.customGenre || storyData.genre} story set in a ${storyData.customSetting || storyData.setting} world with a ${storyData.customMood || storyData.mood} mood.
+            content: `Generate an introduction for a ${storyData.customGenre || (Array.isArray(storyData.genre) ? storyData.genre.join(', ') : storyData.genre)} story set in a ${storyData.customSetting || (Array.isArray(storyData.setting) ? storyData.setting.join(', ') : storyData.setting)} world with a ${storyData.customMood || (Array.isArray(storyData.mood) ? storyData.mood.join(', ') : storyData.mood)} mood.
             
             Make it 2-3 paragraphs long, compelling, and evocative. This will be the opening of a story titled "${storyData.title}".`
           }
@@ -830,7 +877,7 @@ function createCharactersStep(container, storyData) {
           },
           {
             role: "user",
-            content: `Generate 3-4 well-developed characters and 2-3 relationships between them for a ${storyData.customGenre || storyData.genre} story set in a ${storyData.customSetting || storyData.setting} world with a ${storyData.customMood || storyData.mood} mood.
+            content: `Generate 3-4 well-developed characters and 2-3 relationships between them for a ${storyData.customGenre || (Array.isArray(storyData.genre) ? storyData.genre.join(', ') : storyData.genre)} story set in a ${storyData.customSetting || (Array.isArray(storyData.setting) ? storyData.setting.join(', ') : storyData.setting)} world with a ${storyData.customMood || (Array.isArray(storyData.mood) ? storyData.mood.join(', ') : storyData.mood)} mood.
             
             The story is titled "${storyData.title}".
             
@@ -1178,7 +1225,7 @@ function createLocationsStep(container, storyData) {
           },
           {
             role: "user",
-            content: `Generate 3-4 interesting locations for a ${storyData.customGenre || storyData.genre} story set in a ${storyData.customSetting || storyData.setting} world with a ${storyData.customMood || storyData.mood} mood.
+            content: `Generate 3-4 interesting locations for a ${storyData.customGenre || (Array.isArray(storyData.genre) ? storyData.genre.join(', ') : storyData.genre)} story set in a ${storyData.customSetting || (Array.isArray(storyData.setting) ? storyData.setting.join(', ') : storyData.setting)} world with a ${storyData.customMood || (Array.isArray(storyData.mood) ? storyData.mood.join(', ') : storyData.mood)} mood.
             
             The story is titled "${storyData.title}".
             
@@ -1371,7 +1418,7 @@ function createHistoryStep(container, storyData) {
           },
           {
             role: "user",
-            content: `Generate 3-4 significant past events for a ${storyData.customGenre || storyData.genre} story set in a ${storyData.customSetting || storyData.setting} world with a ${storyData.customMood || storyData.mood} mood.
+            content: `Generate 3-4 significant past events for a ${storyData.customGenre || (Array.isArray(storyData.genre) ? storyData.genre.join(', ') : storyData.genre)} story set in a ${storyData.customSetting || (Array.isArray(storyData.setting) ? storyData.setting.join(', ') : storyData.setting)} world with a ${storyData.customMood || (Array.isArray(storyData.mood) ? storyData.mood.join(', ') : storyData.mood)} mood.
             
             The story is titled "${storyData.title}".
             
@@ -1562,7 +1609,7 @@ function createFinaleStep(container, storyData) {
           },
           {
             role: "user",
-            content: `Generate a compelling finale for a ${storyData.customGenre || storyData.genre} story set in a ${storyData.customSetting || storyData.setting} world with a ${storyData.customMood || storyData.mood} mood.
+            content: `Generate a compelling finale for a ${storyData.customGenre || (Array.isArray(storyData.genre) ? storyData.genre.join(', ') : storyData.genre)} story set in a ${storyData.customSetting || (Array.isArray(storyData.setting) ? storyData.setting.join(', ') : storyData.setting)} world with a ${storyData.customMood || (Array.isArray(storyData.mood) ? storyData.mood.join(', ') : storyData.mood)} mood.
             
             The story is titled "${storyData.title}".
             
@@ -1650,6 +1697,18 @@ function createReviewStep(container, storyData) {
     `<p><strong>${storyData.finaleEvent.event}</strong></p><p>${storyData.finaleEvent.description.substring(0, 100)}${storyData.finaleEvent.description.length > 100 ? '...' : ''}</p>` :
     '<p><em>No finale defined - AI will determine the ending naturally.</em></p>';
   
+  const archetypesSummary = storyData.archetypes && storyData.archetypes.length > 0 ? 
+    storyData.archetypes.map(a => `<li>${capitalize(a)}</li>`).join('') :
+    '<li><em>No narrative archetypes selected</em></li>';
+    
+  const themesSummary = storyData.themes && storyData.themes.length > 0 ?
+    storyData.themes.map(t => `<li>${capitalize(t)}</li>`).join('') :
+    '<li><em>No themes selected</em></li>';
+    
+  const proseStyleSummary = storyData.proseStyle && storyData.proseStyle.length > 0 ?
+    storyData.proseStyle.map(p => `<li>${capitalize(p)}</li>`).join('') :
+    '<li><em>No prose style selected</em></li>';
+  
   container.innerHTML = `
     <div class="wizard-step-content">
       <h3>Review Your Story Setup</h3>
@@ -1659,10 +1718,32 @@ function createReviewStep(container, storyData) {
         <div class="review-section">
           <h4>Story Basics</h4>
           <p><strong>Title:</strong> ${storyData.title}</p>
-          <p><strong>Genre:</strong> ${storyData.customGenre || storyData.genre}</p>
-          <p><strong>Setting:</strong> ${storyData.customSetting || storyData.setting}</p>
-          <p><strong>Mood:</strong> ${storyData.customMood || storyData.mood}</p>
+          <p><strong>Genre:</strong> ${Array.isArray(storyData.genre) ? storyData.genre.join(", ") : storyData.customGenre || storyData.genre}</p>
+          <p><strong>Setting:</strong> ${Array.isArray(storyData.setting) ? storyData.setting.join(", ") : storyData.customSetting || storyData.setting}</p>
+          <p><strong>Mood:</strong> ${Array.isArray(storyData.mood) ? storyData.mood.join(", ") : storyData.customMood || storyData.mood}</p>
         </div>
+        
+        <div class="review-section">
+          <h4>Narrative Archetypes</h4>
+          <ul>${archetypesSummary}</ul>
+        </div>
+        
+        <div class="review-section">
+          <h4>Themes</h4>
+          <ul>${themesSummary}</ul>
+        </div>
+        
+        <div class="review-section">
+          <h4>Prose Style</h4>
+          <ul>${proseStyleSummary}</ul>
+        </div>
+        
+        ${storyData.initialNotes ? `
+        <div class="review-section">
+          <h4>Initial Notes</h4>
+          <p>${storyData.initialNotes}</p>
+        </div>
+        ` : ''}
         
         <div class="review-section">
           <h4>Introduction</h4>

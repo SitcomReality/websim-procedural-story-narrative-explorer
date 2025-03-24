@@ -230,6 +230,38 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 0 0 2px rgba(var(--color-primary-rgb), 0.2);
 }
 
+/* New styles for checkbox containers */
+.checkbox-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  background-color: var(--color-bg);
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: all var(--transition-speed) ease;
+}
+
+.checkbox-label:hover {
+  background-color: rgba(var(--color-primary-rgb), 0.1);
+}
+
+.checkbox-label input[type="checkbox"] {
+  margin-right: 6px;
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkbox-label {
+  background-color: rgba(var(--color-primary-rgb), 0.2);
+  border-color: var(--color-primary);
+}
+
 /* Character, location, event entries styling */
 .section-header {
   display: flex;

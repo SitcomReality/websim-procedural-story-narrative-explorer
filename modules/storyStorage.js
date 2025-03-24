@@ -32,6 +32,10 @@ export function createNewStory(settings = {}) {
   if (settings.genre) storyCoreInstance.settings.genre = settings.genre;
   if (settings.setting) storyCoreInstance.settings.setting = settings.setting;
   if (settings.mood) storyCoreInstance.settings.mood = settings.mood;
+  if (settings.archetypes) storyCoreInstance.settings.archetypes = settings.archetypes;
+  if (settings.themes) storyCoreInstance.settings.themes = settings.themes;
+  if (settings.proseStyle) storyCoreInstance.settings.proseStyle = settings.proseStyle;
+  if (settings.initialNotes) storyCoreInstance.settings.initialNotes = settings.initialNotes;
   
   // Initialize timeline
   timelineManagerInstance.initializeTimeline();

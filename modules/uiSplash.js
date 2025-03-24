@@ -198,30 +198,80 @@ function showStorySettingsForm(container, { onNewStory, onLoadStory }) {
       </div>
       
       <div class="form-group">
-        <label for="story-genre">Genre</label>
-        <select id="story-genre">
+        <label>Genre (Select multiple if desired)</label>
+        <div class="checkbox-container">
           ${CONFIG.genres.map(genre => 
-            `<option value="${genre}" ${CONFIG.initialSettings.genre === genre ? "selected" : ""}>${capitalize(genre)}</option>`
+            `<label class="checkbox-label">
+              <input type="checkbox" name="genre" value="${genre}" ${CONFIG.initialSettings.genre.includes(genre) ? "checked" : ""}>
+              ${capitalize(genre)}
+            </label>`
           ).join('')}
-        </select>
+        </div>
       </div>
       
       <div class="form-group">
-        <label for="story-setting">Setting</label>
-        <select id="story-setting">
+        <label>Setting (Select multiple if desired)</label>
+        <div class="checkbox-container">
           ${CONFIG.settings.map(setting => 
-            `<option value="${setting}" ${CONFIG.initialSettings.setting === setting ? "selected" : ""}>${capitalize(setting)}</option>`
+            `<label class="checkbox-label">
+              <input type="checkbox" name="setting" value="${setting}" ${CONFIG.initialSettings.setting.includes(setting) ? "checked" : ""}>
+              ${capitalize(setting)}
+            </label>`
           ).join('')}
-        </select>
+        </div>
       </div>
       
       <div class="form-group">
-        <label for="story-mood">Mood</label>
-        <select id="story-mood">
+        <label>Mood (Select multiple if desired)</label>
+        <div class="checkbox-container">
           ${CONFIG.moods.map(mood => 
-            `<option value="${mood}" ${CONFIG.initialSettings.mood === mood ? "selected" : ""}>${capitalize(mood)}</option>`
+            `<label class="checkbox-label">
+              <input type="checkbox" name="mood" value="${mood}" ${CONFIG.initialSettings.mood.includes(mood) ? "checked" : ""}>
+              ${capitalize(mood)}
+            </label>`
           ).join('')}
-        </select>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Narrative Archetypes (Optional)</label>
+        <div class="checkbox-container">
+          ${CONFIG.archetypes.map(archetype => 
+            `<label class="checkbox-label">
+              <input type="checkbox" name="archetypes" value="${archetype}">
+              ${capitalize(archetype)}
+            </label>`
+          ).join('')}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Themes (Optional)</label>
+        <div class="checkbox-container">
+          ${CONFIG.themes.map(theme => 
+            `<label class="checkbox-label">
+              <input type="checkbox" name="themes" value="${theme}">
+              ${capitalize(theme)}
+            </label>`
+          ).join('')}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Prose Style (Optional)</label>
+        <div class="checkbox-container">
+          ${CONFIG.proseStyles.map(style => 
+            `<label class="checkbox-label">
+              <input type="checkbox" name="proseStyle" value="${style}">
+              ${capitalize(style)}
+            </label>`
+          ).join('')}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="initial-notes">Initial Notes (Optional)</label>
+        <textarea id="initial-notes" rows="4" placeholder="Add any additional notes or details for the AI to consider..."></textarea>
       </div>
       
       <div class="settings-buttons">
@@ -247,12 +297,27 @@ function showStorySettingsForm(container, { onNewStory, onLoadStory }) {
   
   // Handle form submission
   document.getElementById("start-story-btn").addEventListener("click", async () => {
+    // Get checkbox selections
+    const getSelectedCheckboxValues = (name) => {
+      const checkboxes = document.querySelectorAll(`input[name="${name}"]:checked`);
+      return Array.from(checkboxes).map(checkbox => checkbox.value);
+    };
+    
     const settings = {
       title: document.getElementById("story-title").value,
-      genre: document.getElementById("story-genre").value,
-      setting: document.getElementById("story-setting").value,
-      mood: document.getElementById("story-mood").value
+      genre: getSelectedCheckboxValues("genre"),
+      setting: getSelectedCheckboxValues("setting"),
+      mood: getSelectedCheckboxValues("mood"),
+      archetypes: getSelectedCheckboxValues("archetypes"),
+      themes: getSelectedCheckboxValues("themes"),
+      proseStyle: getSelectedCheckboxValues("proseStyle"),
+      initialNotes: document.getElementById("initial-notes").value
     };
+    
+    // Fallback if nothing selected
+    if (settings.genre.length === 0) settings.genre = [CONFIG.initialSettings.genre[0]];
+    if (settings.setting.length === 0) settings.setting = [CONFIG.initialSettings.setting[0]];
+    if (settings.mood.length === 0) settings.mood = [CONFIG.initialSettings.mood[0]];
     
     // Show loading indicator
     const loadingIndicator = document.createElement('div');

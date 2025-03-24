@@ -217,7 +217,27 @@ export class StoryCore {
       const locationsInfo = this.locations.map(l => `${l.name}: ${l.description}`).join("\n");
       const eventsInfo = this.events.map(e => `${e.name}: ${e.description}`).join("\n");
       
-      const prompt = `Generate the next page of a ${this.settings.genre} story set in a ${this.settings.setting} world with a ${this.settings.mood} mood.
+      // Prepare array settings for prompt
+      const genreStr = Array.isArray(this.settings.genre) ? this.settings.genre.join(", ") : this.settings.genre;
+      const settingStr = Array.isArray(this.settings.setting) ? this.settings.setting.join(", ") : this.settings.setting;
+      const moodStr = Array.isArray(this.settings.mood) ? this.settings.mood.join(", ") : this.settings.mood;
+      
+      // Add new settings to prompt if they exist
+      let additionalSettings = "";
+      if (this.settings.archetypes && this.settings.archetypes.length > 0) {
+        additionalSettings += `\nNarrative Archetypes: ${this.settings.archetypes.join(", ")}`;
+      }
+      if (this.settings.themes && this.settings.themes.length > 0) {
+        additionalSettings += `\nThemes: ${this.settings.themes.join(", ")}`;
+      }
+      if (this.settings.proseStyle && this.settings.proseStyle.length > 0) {
+        additionalSettings += `\nProse Style: ${this.settings.proseStyle.join(", ")}`;
+      }
+      if (this.settings.initialNotes) {
+        additionalSettings += `\nAdditional Notes: ${this.settings.initialNotes}`;
+      }
+      
+      const prompt = `Generate the next page of a ${genreStr} story set in a ${settingStr} world with a ${moodStr} mood.${additionalSettings}
       
 Previous content:
 ${previousPages || "This is the beginning of the story."}
