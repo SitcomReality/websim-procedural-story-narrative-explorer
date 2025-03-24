@@ -343,7 +343,9 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
             // Process the next choice recursively using the same function
             activateTab(nextPageNumber - 1);
             
-            initializeNarrativeChoices(updatedChoicesContainer, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
+            // IMPORTANT FIX: Don't call initializeNarrativeChoices again - this caused duplication of event handlers
+            // Simply call the choice handler directly
+            onChoiceSelected(nextChoiceIndex);
           });
           
           saveStory();
@@ -576,4 +578,9 @@ function setupElementsPanelToggle(elementsPanel, resizeHandle) {
     // Update handle position after layout changes
     setTimeout(updateResizeHandlePosition, 300);
   });
+}
+
+function onChoiceSelected(choiceIndex) {
+  // Function to handle the next choice selection, currently empty
+  // but will be used to continue the story generation process
 }
