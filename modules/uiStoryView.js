@@ -195,224 +195,8 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
     
     // Render choices to the container inside the active tab
     narrativeChoicesInstance.renderChoices(activeChoicesContainer, async (choiceIndex) => {
-      try {
-        // Show loading indicator with timeout
-        const generationTimeout = 60; // seconds
-        let timeRemaining = generationTimeout;
-        let timeoutTimer;
-        let progressInterval;
-        
-        // Disable all narrative choice buttons to prevent multiple clicks
-        document.querySelectorAll('.narrative-choices').forEach(container => {
-          container.style.display = 'none';
-        });
-        
-        // Show loading indicator
-        loadingIndicator.querySelector('#loading-message').textContent = 'Generating next page...';
-        const progressBar = loadingIndicator.querySelector('.progress-bar');
-        progressBar.style.width = '0%';
-        loadingIndicator.style.display = "flex";
-        
-        // Setup timeout and progress bar
-        const startTimeout = () => {
-          progressInterval = setInterval(() => {
-            timeRemaining--;
-            const progressPercent = ((generationTimeout - timeRemaining) / generationTimeout) * 100;
-            progressBar.style.width = `${progressPercent}%`;
-            
-            if (timeRemaining <= 0) {
-              clearInterval(progressInterval);
-              handleGenerationTimeout();
-            }
-          }, 1000);
-        };
-        
-        const handleGenerationTimeout = () => {
-          loadingIndicator.querySelector('#loading-message').textContent = 'Generation timed out';
-          
-          // Add retry button
-          if (!loadingIndicator.querySelector('.retry-button')) {
-            const timeoutMessage = document.createElement('div');
-            timeoutMessage.className = 'generation-timeout';
-            timeoutMessage.textContent = 'The story generation is taking longer than expected.';
-            
-            const retryButton = document.createElement('button');
-            retryButton.className = 'retry-button';
-            retryButton.textContent = 'Try Again';
-            retryButton.addEventListener('click', () => {
-              // Reset and hide indicator
-              loadingIndicator.innerHTML = `
-                <div class="loading-spinner"></div>
-                <span id="loading-message">Generating next page...</span>
-                <div class="generation-progress">
-                  <div class="progress-bar"></div>
-                </div>
-              `;
-              loadingIndicator.style.display = "none";
-              
-              // Re-enable choice containers
-              document.querySelectorAll('.narrative-choices').forEach(container => {
-                container.style.display = 'flex';
-              });
-            });
-            
-            loadingIndicator.appendChild(timeoutMessage);
-            loadingIndicator.appendChild(retryButton);
-          }
-        };
-        
-        // Start the timeout
-        startTimeout();
-        
-        // Create a new tab for the loading content
-        const newPageNumber = storyCoreInstance.pages.length > 0 ? storyCoreInstance.pages.length + 1 : 1;
-        const { tabPane, choicesContainer: newChoicesContainer } = createNewTab(newPageNumber, "Generating content...", tabsHeader, tabsContent, true);
-        
-        // Activate the new tab
-        activateTab(newPageNumber - 1);
-        
-        let newPage;
-        
-        try {
-          if (choiceIndex === -1) {
-            // Director's choice (standard flow)
-            newPage = await storyCoreInstance.generateNextPage();
-            
-            // Update timeline after page turn
-            await timelineManagerInstance.updateTimelineAfterPageTurn();
-          } else {
-            // User selected a specific narrative choice
-            newPage = await narrativeChoicesInstance.generatePageFromChoice(choiceIndex);
-          }
-          
-          // Clear the timeout since generation completed successfully
-          clearInterval(progressInterval);
-          
-          if (!newPage) {
-            throw new Error("Failed to generate page content");
-          }
-          
-          // Update the content of the new tab
-          tabPane.innerHTML = '';
-          const paragraphs = newPage.split(/\n\n+/); // Split on double line breaks
-          paragraphs.forEach(paragraph => {
-            if (paragraph.trim()) {
-              const newParagraph = document.createElement("p");
-              // Handle single line breaks within paragraphs
-              newParagraph.innerHTML = paragraph.replace(/\n/g, '<br>');
-              tabPane.appendChild(newParagraph);
-            }
-          });
-          
-          // Add the choices container back since we cleared the tab content
-          const updatedChoicesContainer = document.createElement("div");
-          updatedChoicesContainer.className = "narrative-choices";
-          tabPane.appendChild(updatedChoicesContainer);
-          
-          // Update message to indicate we're now generating choices
-          loadingIndicator.querySelector('#loading-message').textContent = 'Generating story options...';
-          
-          // Reset progress bar for choices generation
-          progressBar.style.width = '0%';
-          timeRemaining = generationTimeout;
-          
-          // Update story elements and timeline
-          updateElementsList();
-          updateTimelineView();
-          
-          // Generate new choices for the next page
-          await narrativeChoicesInstance.generateChoices();
-          
-          // Hide loading indicator and show new choices
-          loadingIndicator.style.display = "none";
-          updatedChoicesContainer.style.display = "flex";
-          
-          // Clear any remaining timeouts
-          clearInterval(progressInterval);
-          
-          // Render new choices
-          narrativeChoicesInstance.renderChoices(updatedChoicesContainer, (nextChoiceIndex) => {
-            // This function will be called when a choice is selected on the new page
-            loadingIndicator.querySelector('#loading-message').textContent = 'Generating next page...';
-            loadingIndicator.style.display = "flex";
-            
-            // Create a new tab for the next page
-            const nextPageNumber = storyCoreInstance.pages.length + 1;
-            createNewTab(nextPageNumber, "Generating content...", tabsHeader, tabsContent, true);
-            
-            // Process the next choice recursively using the same function
-            activateTab(nextPageNumber - 1);
-            
-            // IMPORTANT FIX: Don't call initializeNarrativeChoices again - this caused duplication of event handlers
-            // Simply call the choice handler directly
-            onChoiceSelected(nextChoiceIndex);
-          });
-          
-          saveStory();
-        } catch (error) {
-          // Clear the timeout on error
-          clearInterval(progressInterval);
-          
-          console.error("Error generating page:", error);
-          
-          // Show error message in the tab
-          const errorMessage = document.createElement("div");
-          errorMessage.className = "error-message";
-          errorMessage.innerHTML = `
-            <p>There was an error generating the next part of your story.</p>
-            <p>Error details: ${error.message || "Unknown error"}</p>
-            <button id="retry-generation">Try Again</button>
-          `;
-          
-          // Clear tab content and show error
-          tabPane.innerHTML = '';
-          tabPane.appendChild(errorMessage);
-          
-          // Hide loading indicator
-          loadingIndicator.style.display = "none";
-          
-          // Re-enable choice containers
-          document.querySelectorAll('.narrative-choices').forEach(container => {
-            container.style.display = 'flex';
-          });
-          
-          // Add retry button functionality
-          tabPane.querySelector("#retry-generation").addEventListener("click", () => {
-            // Try generation again
-            initializeNarrativeChoices(activeChoicesContainer, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
-          });
-        }
-      } catch (error) {
-        console.error("Error in story generation process:", error);
-        
-        // Make sure the loading indicator is hidden
-        loadingIndicator.style.display = "none";
-        
-        // Re-enable choices
-        document.querySelectorAll('.narrative-choices').forEach(container => {
-          container.style.display = 'flex';
-        });
-        
-        // Show error in the current tab
-        const errorMessage = document.createElement("div");
-        errorMessage.className = "error-message";
-        errorMessage.innerHTML = `
-          <p>There was an error processing your choice.</p>
-          <p>Error details: ${error.message || "Unknown error"}</p>
-          <button id="retry-choice">Try Again</button>
-        `;
-        
-        // Add to current tab
-        const currentTab = document.querySelector('.tab-pane.active');
-        if (currentTab) {
-          currentTab.appendChild(errorMessage);
-          
-          currentTab.querySelector("#retry-choice").addEventListener("click", () => {
-            errorMessage.remove();
-            initializeNarrativeChoices(container, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
-          });
-        }
-      }
+      // Define onChoiceSelected function that will be called when a choice is selected
+      onChoiceSelected(choiceIndex, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
     });
   } catch (error) {
     console.error("Error in narrative choices initialization:", error);
@@ -430,6 +214,202 @@ async function initializeNarrativeChoices(container, loadingIndicator, tabsConta
     });
     
     loadingIndicator.style.display = "none";
+  }
+}
+
+async function onChoiceSelected(choiceIndex, loadingIndicator, tabsContainer, tabsHeader, tabsContent) {
+  try {
+    // Show loading indicator with timeout
+    const generationTimeout = 60; // seconds
+    let timeRemaining = generationTimeout;
+    let progressInterval;
+    
+    // Disable all narrative choice buttons to prevent multiple clicks
+    document.querySelectorAll('.narrative-choices').forEach(container => {
+      container.style.display = 'none';
+    });
+    
+    // Show loading indicator
+    loadingIndicator.querySelector('#loading-message').textContent = 'Generating next page...';
+    const progressBar = loadingIndicator.querySelector('.progress-bar');
+    progressBar.style.width = '0%';
+    loadingIndicator.style.display = "flex";
+    
+    // Setup timeout and progress bar
+    progressInterval = setInterval(() => {
+      timeRemaining--;
+      const progressPercent = ((generationTimeout - timeRemaining) / generationTimeout) * 100;
+      progressBar.style.width = `${progressPercent}%`;
+      
+      if (timeRemaining <= 0) {
+        clearInterval(progressInterval);
+        handleGenerationTimeout(loadingIndicator);
+      }
+    }, 1000);
+    
+    // Create a new tab for the loading content
+    const newPageNumber = storyCoreInstance.pages.length > 0 ? storyCoreInstance.pages.length + 1 : 1;
+    const { tabPane } = createNewTab(newPageNumber, "Generating content...", tabsHeader, tabsContent, true);
+    
+    // Activate the new tab
+    activateTab(newPageNumber - 1);
+    
+    let newPage;
+    
+    try {
+      if (choiceIndex === -1) {
+        // Director's choice (standard flow)
+        newPage = await storyCoreInstance.generateNextPage();
+        
+        // Update timeline after page turn
+        await timelineManagerInstance.updateTimelineAfterPageTurn();
+      } else {
+        // User selected a specific narrative choice
+        newPage = await narrativeChoicesInstance.generatePageFromChoice(choiceIndex);
+      }
+      
+      // Clear the timeout since generation completed successfully
+      clearInterval(progressInterval);
+      
+      if (!newPage) {
+        throw new Error("Failed to generate page content");
+      }
+      
+      // Update the content of the new tab
+      tabPane.innerHTML = '';
+      const paragraphs = newPage.split(/\n\n+/); // Split on double line breaks
+      paragraphs.forEach(paragraph => {
+        if (paragraph.trim()) {
+          const newParagraph = document.createElement("p");
+          // Handle single line breaks within paragraphs
+          newParagraph.innerHTML = paragraph.replace(/\n/g, '<br>');
+          tabPane.appendChild(newParagraph);
+        }
+      });
+      
+      // Add the choices container back since we cleared the tab content
+      const updatedChoicesContainer = document.createElement("div");
+      updatedChoicesContainer.className = "narrative-choices";
+      tabPane.appendChild(updatedChoicesContainer);
+      
+      // Update message to indicate we're now generating choices
+      loadingIndicator.querySelector('#loading-message').textContent = 'Generating story options...';
+      
+      // Reset progress bar for choices generation
+      progressBar.style.width = '0%';
+      timeRemaining = generationTimeout;
+      
+      // Update story elements and timeline
+      updateElementsList();
+      updateTimelineView();
+      
+      // Hide loading indicator and generate new choices
+      loadingIndicator.style.display = "none";
+      
+      // Clear any remaining timeouts
+      clearInterval(progressInterval);
+      
+      // Generate new choices for the next page - using the original function instead of recursively calling
+      initializeNarrativeChoices(updatedChoicesContainer, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
+      
+      saveStory();
+    } catch (error) {
+      // Clear the timeout on error
+      clearInterval(progressInterval);
+      
+      console.error("Error generating page:", error);
+      
+      // Show error message in the tab
+      const errorMessage = document.createElement("div");
+      errorMessage.className = "error-message";
+      errorMessage.innerHTML = `
+        <p>There was an error generating the next part of your story.</p>
+        <p>Error details: ${error.message || "Unknown error"}</p>
+        <button id="retry-generation">Try Again</button>
+      `;
+      
+      // Clear tab content and show error
+      tabPane.innerHTML = '';
+      tabPane.appendChild(errorMessage);
+      
+      // Hide loading indicator
+      loadingIndicator.style.display = "none";
+      
+      // Re-enable choice containers
+      document.querySelectorAll('.narrative-choices').forEach(container => {
+        container.style.display = 'flex';
+      });
+      
+      // Add retry button functionality
+      tabPane.querySelector("#retry-generation").addEventListener("click", () => {
+        // Try generation again
+        onChoiceSelected(choiceIndex, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
+      });
+    }
+  } catch (error) {
+    console.error("Error in story generation process:", error);
+    
+    // Make sure the loading indicator is hidden
+    loadingIndicator.style.display = "none";
+    
+    // Re-enable choices
+    document.querySelectorAll('.narrative-choices').forEach(container => {
+      container.style.display = 'flex';
+    });
+    
+    // Show error in the current tab
+    const errorMessage = document.createElement("div");
+    errorMessage.className = "error-message";
+    errorMessage.innerHTML = `
+      <p>There was an error processing your choice.</p>
+      <p>Error details: ${error.message || "Unknown error"}</p>
+      <button id="retry-choice">Try Again</button>
+    `;
+    
+    // Add to current tab
+    const currentTab = document.querySelector('.tab-pane.active');
+    if (currentTab) {
+      currentTab.appendChild(errorMessage);
+      
+      currentTab.querySelector("#retry-choice").addEventListener("click", () => {
+        errorMessage.remove();
+        onChoiceSelected(choiceIndex, loadingIndicator, tabsContainer, tabsHeader, tabsContent);
+      });
+    }
+  }
+}
+
+function handleGenerationTimeout(loadingIndicator) {
+  loadingIndicator.querySelector('#loading-message').textContent = 'Generation timed out';
+  
+  // Add retry button
+  if (!loadingIndicator.querySelector('.retry-button')) {
+    const timeoutMessage = document.createElement('div');
+    timeoutMessage.className = 'generation-timeout';
+    timeoutMessage.textContent = 'The story generation is taking longer than expected.';
+    
+    const retryButton = document.createElement('button');
+    retryButton.className = 'retry-button';
+    retryButton.textContent = 'Try Again';
+    retryButton.addEventListener('click', () => {
+      // Reset and hide indicator
+      loadingIndicator.innerHTML = `
+        <div class="loading-spinner"></div>
+        <span id="loading-message">Generating next page...</span>
+        <div class="generation-progress">
+          <div class="progress-bar"></div>
+        </div>
+      `;
+      loadingIndicator.style.display = "none";
+      
+      // Re-enable choice containers
+      document.querySelectorAll('.narrative-choices').forEach(container => {
+        container.style.display = 'flex';
+      });
+    });
+    
+    loadingIndicator.appendChild(timeoutMessage);
+    loadingIndicator.appendChild(retryButton);
   }
 }
 
@@ -578,9 +558,4 @@ function setupElementsPanelToggle(elementsPanel, resizeHandle) {
     // Update handle position after layout changes
     setTimeout(updateResizeHandlePosition, 300);
   });
-}
-
-function onChoiceSelected(choiceIndex) {
-  // Function to handle the next choice selection, currently empty
-  // but will be used to continue the story generation process
 }
