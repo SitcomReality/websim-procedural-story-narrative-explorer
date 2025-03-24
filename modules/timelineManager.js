@@ -162,7 +162,7 @@ export class TimelineManager {
     storyCoreInstance.pages.forEach((page, index) => {
       if (index < storyCoreInstance.pages.length - 1) { // All except current page
         const relatedEvents = storyCoreInstance.events.filter(
-          event => event.pageIndex === index || event.pageIndex === undefined
+          event => event.pageIndex === index
         );
         
         this.timeline.past.push({
@@ -172,6 +172,15 @@ export class TimelineManager {
         });
       }
     });
+    
+    // Set present with related events
+    const currentPageIndex = storyCoreInstance.pages.length - 1;
+    if (this.timeline.present) {
+      this.timeline.present.pageIndex = currentPageIndex;
+      this.timeline.present.events = storyCoreInstance.events.filter(
+        event => event.pageIndex === currentPageIndex
+      );
+    }
     
     return this.timeline.past;
   }

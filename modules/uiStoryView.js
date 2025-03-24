@@ -475,6 +475,12 @@ function updateElementsList() {
         const listItem = document.createElement("li");
         listItem.textContent = item.name || `${key} ${index + 1}`;
         
+        // Add data attribute for connecting elements to pages
+        if (key === 'events' && item.pageIndex !== undefined) {
+          listItem.dataset.eventName = item.name;
+          listItem.dataset.pageIndex = item.pageIndex;
+        }
+        
         // Add visual indicator for past or future events
         if (key === 'events') {
           // Check if event is from the past or predicted for future
@@ -504,6 +510,15 @@ function updateElementsList() {
           }
           
           listItem.innerHTML = `${iconSvg} ${item.name || `${key} ${index + 1}`} <span class="event-page-info">${pageInfo}</span>`;
+          
+          // Add event listener for hover to highlight corresponding timeline page
+          listItem.addEventListener("mouseenter", () => {
+            highlightTimelinePage(item.pageIndex);
+          });
+          
+          listItem.addEventListener("mouseleave", () => {
+            clearTimelineHighlights();
+          });
         }
         
         listItem.addEventListener("click", (e) => {
@@ -516,6 +531,26 @@ function updateElementsList() {
     section.appendChild(list);
     elementsList.appendChild(section);
   }
+}
+
+function highlightTimelinePage(pageIndex) {
+  if (pageIndex === undefined) return;
+  
+  // Add highlight class to the timeline page with matching index
+  const timelinePages = document.querySelectorAll(`.timeline-page[data-page-index="${pageIndex}"]`);
+  timelinePages.forEach(page => {
+    page.classList.add('page-highlighted');
+  });
+}
+
+function clearTimelineHighlights() {
+  document.querySelectorAll('.page-highlighted').forEach(el => {
+    el.classList.remove('page-highlighted');
+  });
+  
+  document.querySelectorAll('.event-highlighted').forEach(el => {
+    el.classList.remove('event-highlighted');
+  });
 }
 
 function capitalize(s) {

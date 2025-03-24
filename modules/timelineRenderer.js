@@ -48,8 +48,11 @@ export function renderTimeline(timelineData, container) {
   // Modify the click handlers for timeline content
   setupTimelineClickHandlers(container, timelineData);
   
-  // Add resize functionality
+  // Setup timeline resize handler
   setupTimelineResize(container);
+  
+  // Setup event-page highlighting connections
+  setupTimelineHighlightConnections(container);
   
   // Add click handler for document to close expanded timeline contents
   document.addEventListener('click', (e) => {
@@ -100,13 +103,25 @@ function renderPastEvents(pastEvents, container) {
     pastEvents.forEach(page => {
       const pageEl = document.createElement('div');
       pageEl.className = 'timeline-page past-page';
+      
+      // Add data attribute for page index to enable highlighting
+      if (page.pageIndex !== undefined) {
+        pageEl.dataset.pageIndex = page.pageIndex;
+      }
+      
+      // Add indicator if page has events
+      const hasEvents = page.events && page.events.length > 0;
+      const eventIndicator = hasEvents ? 
+        `<div class="page-event-indicator" title="${page.events.length} event(s) on this page"></div>` : '';
+      
       pageEl.innerHTML = `
         <div class="timeline-content">
+          ${eventIndicator}
           <span class="timeline-page">Page ${(page.pageIndex !== undefined) ? page.pageIndex + 1 : '?'}</span>
           <p>${page.summary}</p>
           <div class="timeline-details">
-            ${page.events && page.events.length ? 
-              `<strong>Events:</strong> ${page.events.map(e => e.name).join(', ')}` : ''}
+            ${hasEvents ? 
+              `<strong>Events:</strong> ${page.events.map(e => `<span class="page-event-reference" data-event-name="${e.name}">${e.name}</span>`).join(', ')}` : ''}
           </div>
         </div>
       `;
@@ -131,13 +146,25 @@ function renderPresentEvent(presentEvent, container) {
   if (presentEvent && Object.keys(presentEvent).length > 0) {
     const presentEl = document.createElement('div');
     presentEl.className = 'timeline-page present-page';
+    
+    // Add data attribute for page index to enable highlighting
+    if (presentEvent.pageIndex !== undefined) {
+      presentEl.dataset.pageIndex = presentEvent.pageIndex;
+    }
+    
+    // Add indicator if present page has events
+    const hasEvents = presentEvent.events && presentEvent.events.length > 0;
+    const eventIndicator = hasEvents ? 
+      `<div class="page-event-indicator current" title="${presentEvent.events.length} event(s) on this page"></div>` : '';
+    
     presentEl.innerHTML = `
       <div class="timeline-content">
+        ${eventIndicator}
         <span class="timeline-page">Current Page</span>
         <p>${presentEvent.summary || "Present moment"}</p>
-        ${presentEvent.characters ? 
+        ${presentEvent.events ? 
           `<div class="timeline-details">
-            <strong>Characters:</strong> ${presentEvent.characters ? presentEvent.characters.join(', ') : ''}
+            <strong>Events:</strong> ${presentEvent.events.map(e => `<span class="page-event-reference" data-event-name="${e.name}">${e.name}</span>`).join(', ')}
             ${presentEvent.location ? `<br><strong>Location:</strong> ${presentEvent.location}` : ''}
           </div>` : ''}
       </div>
@@ -164,13 +191,21 @@ function renderFutureEvents(futureEvents, container) {
     futureEvents.forEach((page, index) => {
       const pageEl = document.createElement('div');
       pageEl.className = 'timeline-page future-page';
+      
+      // Add data for future page index (using pagesAway)
+      if (page.pagesAway !== undefined) {
+        const currentPage = document.querySelector('.present-page')?.dataset?.pageIndex || 0;
+        const futurePageIndex = parseInt(currentPage) + page.pagesAway;
+        pageEl.dataset.pageIndex = futurePageIndex;
+      }
+      
       pageEl.innerHTML = `
         <div class="timeline-content">
           <span class="timeline-page">Page ${page.pagesAway !== 1 ? `+${page.pagesAway}` : 'Next'}</span>
           <p>${page.event}</p>
           <div class="timeline-details">
-            ${page.characters ? `<strong>Characters:</strong> ${page.characters.join(', ')}<br>` : ''}
-            ${page.location ? `<strong>Location:</strong> ${page.location}<br>` : ''}
+            ${page.characters ? `<strong>Characters:</strong> ${page.characters.map(c => `<span class="highlight-character">${c}</span>`).join(', ')}<br>` : ''}
+            ${page.location ? `<strong>Location:</strong> <span class="highlight-location">${page.location}</span><br>` : ''}
             ${page.importance ? `<strong>Significance:</strong> ${page.importance}/10` : ''}
           </div>
         </div>
@@ -401,4 +436,26 @@ function setupTimelineResize(container) {
   }
   
   resizeHandle.addEventListener('mousedown', onMouseDown);
+}
+
+// New function: Setup event-page highlighting connections
+function setupTimelineHighlightConnections(container) {
+  // Add event listeners after timeline is rendered
+  document.addEventListener('DOMContentLoaded', () => {
+    // Setup hover events on story element events
+    setupElementEventHighlighting();
+    
+    // Setup hover events on timeline pages
+    setupTimelinePageHighlighting();
+  });
+}
+
+// Helper function to setup element event highlighting
+function setupElementEventHighlighting() {
+  // This function is not defined in the provided plan, so it remains empty.
+}
+
+// Helper function to setup timeline page highlighting
+function setupTimelinePageHighlighting() {
+  // This function is not defined in the provided plan, so it remains empty.
 }

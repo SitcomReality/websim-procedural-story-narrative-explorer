@@ -276,6 +276,63 @@
   display: none;
 }
 
+/* Page event indicator styling */
+.page-event-indicator {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  z-index: 2;
+}
+
+.past-page .page-event-indicator {
+  background-color: var(--color-primary);
+}
+
+.present-page .page-event-indicator.current {
+  background-color: var(--color-accent);
+  width: 10px;
+  height: 10px;
+}
+
+.future-page .page-event-indicator {
+  background-color: var(--color-primary);
+  opacity: 0.7;
+}
+
+/* Timeline page hover highlight */
+.timeline-page.page-highlighted .timeline-content {
+  box-shadow: 0 0 0 2px var(--color-accent), 0 3px 8px var(--color-shadow);
+  transform: translateY(-3px);
+  z-index: 5;
+}
+
+.past-page.page-highlighted .timeline-content {
+  border-left: 3px solid var(--color-accent);
+}
+
+.present-page.page-highlighted .timeline-content {
+  border-left: 3px solid var(--color-accent);
+}
+
+.future-page.page-highlighted .timeline-content {
+  border-left: 3px solid var(--color-accent);
+}
+
+/* Timeline event reference highlighting */
+.page-event-reference {
+  cursor: pointer;
+  transition: all var(--transition-speed) ease;
+}
+
+.page-event-reference:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
 /* Finale event styling */
 .timeline-finale {
   display: flex;

@@ -170,3 +170,33 @@
 #elements-list li.future-event-item:hover .event-page-info {
   color: white;
 }
+
+/* Event highlighting when timeline is hovered */
+#elements-list li.event-highlighted {
+  background-color: rgba(var(--color-accent-rgb), 0.2);
+  transform: translateX(5px);
+  border-left: 3px solid var(--color-accent);
+  padding-left: 7px;
+}
+
+/* Enhance hover effects for event items that have page connections */
+#elements-list li[data-page-index] {
+  position: relative;
+}
+
+#elements-list li[data-page-index]:after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  opacity: 0.7;
+}
+
+#elements-list li[data-page-index]:hover:after {
+  background-color: white;
+}

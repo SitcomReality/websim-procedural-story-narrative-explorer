@@ -435,3 +435,46 @@ Continue the story with a compelling new page that advances the narrative. Intro
 }
 
 export const storyCoreInstance = new StoryCore();
+
+// Add these utility function to the global scope
+window.setupElementEventHighlighting = function() {
+  document.querySelectorAll('#elements-list li[data-page-index]').forEach(eventItem => {
+    eventItem.addEventListener('mouseenter', () => {
+      const pageIndex = eventItem.dataset.pageIndex;
+      document.querySelectorAll(`.timeline-page[data-page-index="${pageIndex}"]`).forEach(page => {
+        page.classList.add('page-highlighted');
+      });
+    });
+    
+    eventItem.addEventListener('mouseleave', () => {
+      document.querySelectorAll('.page-highlighted').forEach(page => {
+        page.classList.remove('page-highlighted');
+      });
+    });
+  });
+};
+
+window.setupTimelinePageHighlighting = function() {
+  document.querySelectorAll('.timeline-page[data-page-index]').forEach(page => {
+    page.addEventListener('mouseenter', () => {
+      const pageIndex = page.dataset.pageIndex;
+      document.querySelectorAll(`#elements-list li[data-page-index="${pageIndex}"]`).forEach(eventItem => {
+        eventItem.classList.add('event-highlighted');
+      });
+      
+      // Also highlight any event references in the page details
+      page.querySelectorAll('.page-event-reference').forEach(ref => {
+        const eventName = ref.dataset.eventName;
+        document.querySelectorAll(`#elements-list li[data-event-name="${eventName}"]`).forEach(eventItem => {
+          eventItem.classList.add('event-highlighted');
+        });
+      });
+    });
+    
+    page.addEventListener('mouseleave', () => {
+      document.querySelectorAll('#elements-list li.event-highlighted').forEach(eventItem => {
+        eventItem.classList.remove('event-highlighted');
+      });
+    });
+  });
+};
