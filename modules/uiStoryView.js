@@ -508,6 +508,7 @@ function updateElementsList() {
           
           // Add icon indicator and page information
           let pageInfo = '';
+          let iconSvg = '';
           if (isPastEvent) {
             pageInfo = `(Page ${item.pageIndex + 1})`;
             iconSvg = '<svg class="event-time-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"></path><circle cx="12" cy="12" r="10"></circle></svg>';
