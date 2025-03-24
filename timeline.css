@@ -73,18 +73,6 @@
   margin: 0 6px;
 }
 
-.timeline-event {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-  margin: 0 6px;
-  max-width: 140px;
-  min-width: 90px;
-  align-self: flex-start;
-  flex-shrink: 0;
-}
-
 .timeline-content {
   text-align: center;
   padding: 4px;
@@ -98,10 +86,6 @@
   color: var(--color-ui-text);
 }
 
-.timeline-content.expanded {
-  background-color: var(--color-bg-secondary);
-}
-
 .timeline-details {
   display: none;
 }
@@ -111,44 +95,6 @@
   color: var(--color-primary);
   font-size: 0.8rem;
   opacity: 0.9;
-}
-
-.past-event {
-  opacity: 0.8;
-}
-
-.past-event .timeline-content {
-  border-left: 3px solid var(--color-primary);
-}
-
-.present-event .timeline-content {
-  border-left: 3px solid var(--color-accent);
-  font-weight: 500;
-}
-
-.future-event {
-  opacity: 0.7;
-}
-
-.future-event .timeline-content {
-  border-left: 3px solid var(--color-primary);
-  background-color: rgba(var(--color-primary-rgb), 0.1);
-}
-
-.future-event .timeline-point {
-  background-color: var(--color-bg-secondary);
-  border: 2px solid var(--color-primary);
-}
-
-.empty-event {
-  opacity: 0.6;
-}
-
-.empty-event .timeline-content {
-  border-left: 3px solid var(--color-border);
-  background-color: var(--color-bg-secondary);
-  font-style: italic;
-  color: var(--color-text-secondary);
 }
 
 .timeline-resize-handle {
@@ -184,31 +130,6 @@
   margin-left: 15px;
 }
 
-.finale-event {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-  max-width: 150px;
-  min-width: 120px;
-  align-self: flex-start;
-}
-
-.finale-event.fixed-finale {
-  position: absolute;
-  right: 0;
-  top: 40px;
-  z-index: 10;
-  margin-left: 0;
-  background-color: var(--color-bg-secondary);
-  border-left: 2px solid var(--color-border);
-  box-shadow: -5px 0 10px var(--color-shadow);
-  padding-left: 10px;
-  padding-right: 10px;
-  border-top-left-radius: 8px;
-  border-bottom-left-radius: 8px;
-}
-
 .finale-content {
   text-align: center;
   padding: 10px 15px;
@@ -227,19 +148,6 @@
 body.dark-mode .finale-content {
   background-color: rgba(var(--color-accent-rgb), 0.9);
   color: var(--color-bg-secondary);
-}
-
-.finale-event.unachievable .finale-content {
-  text-decoration: line-through;
-  opacity: 0.7;
-  background-color: rgba(var(--color-accent-rgb), 0.05);
-  border-left: 3px solid var(--color-border);
-}
-
-.unachievable-reason {
-  color: var(--color-text-secondary);
-  font-style: italic;
-  font-size: 0.8rem;
 }
 
 .unachievable-finale {
