@@ -118,6 +118,11 @@
   color: var(--color-text-secondary);
 }
 
+.current-event-item {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
 .future-event-item {
   color: var(--color-primary);
 }
@@ -128,8 +133,19 @@
   opacity: 0.8;
 }
 
+.event-page-info {
+  font-size: 0.85em;
+  color: var(--color-text-secondary);
+  margin-left: 5px;
+  opacity: 0.8;
+}
+
 .past-event-item .event-time-icon {
   stroke: var(--color-text-secondary);
+}
+
+.current-event-item .event-time-icon {
+  stroke: var(--color-accent);
 }
 
 .future-event-item .event-time-icon {
@@ -137,12 +153,20 @@
 }
 
 #elements-list li.past-event-item:hover,
+#elements-list li.current-event-item:hover,
 #elements-list li.future-event-item:hover {
   background-color: var(--color-primary);
   color: white;
 }
 
 #elements-list li.past-event-item:hover .event-time-icon,
+#elements-list li.current-event-item:hover .event-time-icon,
 #elements-list li.future-event-item:hover .event-time-icon {
   stroke: white;
+}
+
+#elements-list li.past-event-item:hover .event-page-info,
+#elements-list li.current-event-item:hover .event-page-info,
+#elements-list li.future-event-item:hover .event-page-info {
+  color: white;
 }

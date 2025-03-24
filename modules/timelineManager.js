@@ -61,14 +61,14 @@ export class TimelineManager {
         messages: [
           {
             role: "system",
-            content: `Based on the current story state, predict the next ${CONFIG.timelineSettings.futurePredictionCount} major story events.
+            content: `Based on the current story state, predict the next ${CONFIG.timelineSettings.futurePredictionCount} future story pages.
             Consider all characters, locations, and story elements provided.
             Respond with JSON in this format:
             [
               {
-                "event": "Brief event description",
+                "event": "Brief description of what happens on this page",
                 "pagesAway": number,
-                "characters": ["character names involved"],
+                "characters": ["character names present"],
                 "location": "location name",
                 "importance": number from 1-10
               }

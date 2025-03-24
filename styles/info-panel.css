@@ -85,3 +85,13 @@
 .info-panel .relationship-item strong {
   color: var(--color-accent);
 }
+
+/* Event page reference styling */
+.event-page-reference {
+  background-color: rgba(var(--color-primary-rgb), 0.1);
+  padding: 8px 12px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  font-size: 0.9rem;
+  border-left: 3px solid var(--color-primary);
+}

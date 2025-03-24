@@ -55,12 +55,13 @@ export class StoryCore {
             {
               characters: [{name: string, description: string}],
               locations: [{name: string, description: string}],
-              events: [{name: string, description: string}]
+              events: [{name: string, description: string, pageIndex: number}]
             }`
           },
           {
             role: "user",
-            content: text
+            content: `The current page index is ${this.pages.length - 1}.
+            Extract entities from this page text: ${text}`
           }
         ],
         json: true
@@ -110,10 +111,19 @@ export class StoryCore {
       
       if (Array.isArray(result.events)) {
         result.events.forEach(event => {
+          // Set the current page index if not provided
+          if (event.pageIndex === undefined) {
+            event.pageIndex = this.pages.length - 1;
+          }
+          
           const existingEvent = this.findSimilarEntity(this.events, event.name);
           if (existingEvent) {
             if (event.description && event.description.length > existingEvent.description.length) {
               existingEvent.description = event.description;
+            }
+            // Update the page index if it's more specific now
+            if (event.pageIndex !== undefined) {
+              existingEvent.pageIndex = event.pageIndex;
             }
           } else {
             this.events.push(event);

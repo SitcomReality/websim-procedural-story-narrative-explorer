@@ -13,11 +13,43 @@ export function showElementDetails(item, elementType, event) {
   
   try {
     // Create tooltip panel title
-    const title = `${elementType === "characters" ? "Character" : elementType === "locations" ? "Location" : "Event"}: ${item.name}`;
+    let title = `${elementType === "characters" ? "Character" : elementType === "locations" ? "Location" : "Event"}: ${item.name}`;
+    
+    // Add page reference for events
+    if (elementType === "events" && item.pageIndex !== undefined) {
+      const currentPageIndex = storyCoreInstance.pages.length - 1;
+      
+      if (item.pageIndex < currentPageIndex) {
+        title += ` (Page ${item.pageIndex + 1})`;
+      } else if (item.pageIndex > currentPageIndex) {
+        const pagesAhead = item.pageIndex - currentPageIndex;
+        title += ` (${pagesAhead} page${pagesAhead !== 1 ? 's' : ''} ahead)`;
+      } else {
+        title += ` (Current Page)`;
+      }
+    }
+    
     console.log("Panel title:", title);
     
     // Create content
     let content = `<p>${item.description || "No description available."}</p>`;
+    
+    // For events, show page reference
+    if (elementType === "events" && item.pageIndex !== undefined) {
+      const currentPageIndex = storyCoreInstance.pages.length - 1;
+      let pageReference = "";
+      
+      if (item.pageIndex < currentPageIndex) {
+        pageReference = `This event occurred on <strong>Page ${item.pageIndex + 1}</strong>`;
+      } else if (item.pageIndex > currentPageIndex) {
+        const pagesAhead = item.pageIndex - currentPageIndex;
+        pageReference = `This event is predicted to occur <strong>${pagesAhead} page${pagesAhead !== 1 ? 's' : ''} ahead</strong>`;
+      } else {
+        pageReference = `This event is occurring on the <strong>current page</strong>`;
+      }
+      
+      content = `<p class="event-page-reference">${pageReference}</p>${content}`;
+    }
     
     // For characters, show their relationships
     if (elementType === "characters") {

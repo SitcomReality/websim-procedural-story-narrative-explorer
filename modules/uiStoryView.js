@@ -496,16 +496,31 @@ function updateElementsList() {
         // Add visual indicator for past or future events
         if (key === 'events') {
           // Check if event is from the past or predicted for future
-          const isPastEvent = item.pageIndex !== undefined && item.pageIndex < storyCoreInstance.pages.length - 1;
-          const eventClass = isPastEvent ? 'past-event-item' : 'future-event-item';
+          const currentPageIndex = storyCoreInstance.pages.length - 1;
+          const isPastEvent = item.pageIndex !== undefined && item.pageIndex < currentPageIndex;
+          const isFutureEvent = item.pageIndex !== undefined && item.pageIndex > currentPageIndex;
+          
+          let eventClass = 'current-event-item';
+          if (isPastEvent) eventClass = 'past-event-item';
+          if (isFutureEvent) eventClass = 'future-event-item';
+          
           listItem.classList.add(eventClass);
           
-          // Add icon indicator 
-          const iconSvg = isPastEvent ? 
-            '<svg class="event-time-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"></path><circle cx="12" cy="12" r="10"></circle></svg>' : 
-            '<svg class="event-time-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>';
+          // Add icon indicator and page information
+          let pageInfo = '';
+          if (isPastEvent) {
+            pageInfo = `(Page ${item.pageIndex + 1})`;
+            iconSvg = '<svg class="event-time-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"></path><circle cx="12" cy="12" r="10"></circle></svg>';
+          } else if (isFutureEvent) {
+            const pagesAhead = item.pageIndex - currentPageIndex;
+            pageInfo = `(${pagesAhead} page${pagesAhead !== 1 ? 's' : ''} ahead)`;
+            iconSvg = '<svg class="event-time-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>';
+          } else {
+            pageInfo = '(Current page)';
+            iconSvg = '<svg class="event-time-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg>';
+          }
           
-          listItem.innerHTML = iconSvg + ' ' + (item.name || `${key} ${index + 1}`);
+          listItem.innerHTML = `${iconSvg} ${item.name || `${key} ${index + 1}`} <span class="event-page-info">${pageInfo}</span>`;
         }
         
         listItem.addEventListener("click", (e) => {
