@@ -1,5 +1,6 @@
 import { CONFIG } from '../config.js';
 import { synopsisManagerInstance } from "./synopsisManager.js";
+import { timelineManagerInstance } from "./timelineManager.js";
 
 export class StoryCore {
   constructor() {
@@ -286,6 +287,9 @@ Continue the story with a compelling new page that advances the narrative. Intro
       
       // Update the story synopsis
       await synopsisManagerInstance.updateSynopsis();
+      
+      // Add page synopsis to timeline data immediately
+      await timelineManagerInstance.updateTimelineAfterPageTurn();
       
       return newPage;
     } catch (error) {

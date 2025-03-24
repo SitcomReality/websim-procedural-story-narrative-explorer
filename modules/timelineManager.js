@@ -16,9 +16,14 @@ export class TimelineManager {
   async initializeTimeline() {
     try {
       // Set present point based on current story state
+      const currentPageIndex = storyCoreInstance.pages.length - 1;
+      const currentPage = storyCoreInstance.pages[currentPageIndex];
       this.timeline.present = {
-        pageIndex: storyCoreInstance.pages.length - 1,
-        summary: "Current story point"
+        pageIndex: currentPageIndex,
+        summary: await this.generateBriefSynopsis(currentPage),
+        events: storyCoreInstance.events.filter(
+          event => event.pageIndex === currentPageIndex
+        )
       };
       
       // Initialize timeline with empty arrays if undefined
@@ -38,7 +43,7 @@ export class TimelineManager {
       await this.predictFutureEvents();
       
       // Populate past events from story history
-      this.populatePastEvents();
+      await this.populatePastEvents();
       
       return this.timeline;
     } catch (error) {
@@ -131,15 +136,18 @@ export class TimelineManager {
       this.timeline.past.push(this.timeline.present);
     }
     
-    // If we had future predictions, take the next one as present
-    if (this.timeline.future.length > 0) {
-      this.timeline.present = this.timeline.future.shift();
-    } else {
-      this.timeline.present = {
-        pageIndex: storyCoreInstance.pages.length - 1,
-        summary: "Current point in story"
-      };
-    }
+    // Get the current page
+    const currentPageIndex = storyCoreInstance.pages.length - 1;
+    const currentPage = storyCoreInstance.pages[currentPageIndex];
+    
+    // Create new present with synopsized content
+    this.timeline.present = {
+      pageIndex: currentPageIndex,
+      summary: await this.generateBriefSynopsis(currentPage),
+      events: storyCoreInstance.events.filter(
+        event => event.pageIndex === currentPageIndex
+      )
+    };
     
     // Update future predictions to account for new story state
     await this.predictFutureEvents();
@@ -154,29 +162,29 @@ export class TimelineManager {
   }
   
   // Extract past events from story history
-  populatePastEvents() {
+  async populatePastEvents() {
     // Start with a fresh set of past events
     this.timeline.past = [];
     
     // For each past page, create a timeline entry
-    storyCoreInstance.pages.forEach((page, index) => {
-      if (index < storyCoreInstance.pages.length - 1) { // All except current page
-        const relatedEvents = storyCoreInstance.events.filter(
-          event => event.pageIndex === index
-        );
-        
-        this.timeline.past.push({
-          pageIndex: index,
-          summary: this.generateSummaryFromPage(page),
-          events: relatedEvents
-        });
-      }
-    });
+    for (let index = 0; index < storyCoreInstance.pages.length - 1; index++) {
+      const page = storyCoreInstance.pages[index];
+      const relatedEvents = storyCoreInstance.events.filter(
+        event => event.pageIndex === index
+      );
+      
+      this.timeline.past.push({
+        pageIndex: index,
+        summary: await this.generateBriefSynopsis(page),
+        events: relatedEvents
+      });
+    }
     
     // Set present with related events
     const currentPageIndex = storyCoreInstance.pages.length - 1;
     if (this.timeline.present) {
       this.timeline.present.pageIndex = currentPageIndex;
+      this.timeline.present.summary = await this.generateBriefSynopsis(storyCoreInstance.pages[currentPageIndex]);
       this.timeline.present.events = storyCoreInstance.events.filter(
         event => event.pageIndex === currentPageIndex
       );
@@ -187,9 +195,32 @@ export class TimelineManager {
   
   // Generate a brief summary from page content
   generateSummaryFromPage(pageContent) {
-    // Simple summary generation - just take first 40 characters
-    // In a real implementation, this would use the AI to generate a proper summary
-    return pageContent.substring(0, 40) + "...";
+    // Instead of simply taking first 40 characters, generate a proper synopsis
+    return this.generateBriefSynopsis(pageContent);
+  }
+  
+  // New method to generate a short synopsis
+  async generateBriefSynopsis(pageContent) {
+    try {
+      const completion = await websim.chat.completions.create({
+        messages: [
+          {
+            role: "system",
+            content: "Create a very brief synopsis (maximum 100 characters) of the following text."
+          },
+          {
+            role: "user",
+            content: pageContent
+          }
+        ]
+      });
+      
+      return completion.content;
+    } catch (error) {
+      console.error("Error generating brief synopsis:", error);
+      // Fall back to the simple truncation approach if AI generation fails
+      return pageContent.substring(0, 40) + "...";
+    }
   }
   
   // Render the timeline into a provided container

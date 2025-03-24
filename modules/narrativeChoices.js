@@ -174,7 +174,7 @@ export class NarrativeChoices {
       storyCoreInstance.addPage(newPage);
       await storyCoreInstance.extractEntities(newPage);
       
-      // Update the timeline
+      // Update the timeline immediately after adding page
       await timelineManagerInstance.updateTimelineAfterPageTurn();
       
       // Save progress
