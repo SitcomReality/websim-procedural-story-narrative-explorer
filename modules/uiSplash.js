@@ -329,25 +329,10 @@ function showStorySettingsForm(container, { onNewStory, onLoadStory }) {
     container.appendChild(loadingIndicator);
     
     try {
-      // Create the new story
-      import('./storyStorage.js').then(async module => {
-        // Create the new story with settings
-        module.createNewStory(settings);
-        
-        // Generate the first page
-        await import('./storyCore.js').then(async coreModule => {
-          await coreModule.storyCoreInstance.generateNextPage();
-          
-          // Save the story with the first page
-          module.saveStory();
-          
-          // Remove loading indicator
-          loadingIndicator.remove();
-          
-          // Continue to the story view
-          onNewStory(settings);
-        });
-      });
+      // Create the new story and wait for it to complete
+      await onNewStory(settings);
+      
+      // Loading indicator will be removed when showing the app
     } catch (error) {
       console.error("Error creating story:", error);
       loadingIndicator.innerHTML = `

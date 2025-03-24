@@ -8,7 +8,7 @@ const CONFIG = {
   defaultTitle: "New Story"
 };
 
-export function createNewStory(settings = {}) {
+export async function createNewStory(settings = {}) {
   // Generate a unique ID for the new story
   const storyId = Date.now().toString();
   const creationDate = new Date().toISOString();
@@ -38,9 +38,23 @@ export function createNewStory(settings = {}) {
   if (settings.initialNotes) storyCoreInstance.settings.initialNotes = settings.initialNotes;
   
   // Initialize timeline
-  timelineManagerInstance.initializeTimeline();
+  await timelineManagerInstance.initializeTimeline();
+  
+  // Generate first page and wait for completion
+  if (settings.introduction && settings.introduction.trim()) {
+    // Use introduction as first page
+    storyCoreInstance.addPage(settings.introduction);
+    await storyCoreInstance.extractEntities(settings.introduction);
+  } else {
+    // Generate the first page
+    await storyCoreInstance.generateNextPage();
+  }
+  
+  // Save the story after first page is generated
+  saveStory();
   
   console.log("New story created with settings:", storyCoreInstance.settings);
+  return storyCoreInstance;
 }
 
 export function loadStory(storyId) {

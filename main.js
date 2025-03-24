@@ -52,9 +52,15 @@ themeToggleBtn.addEventListener('click', toggleTheme);
 
 // Initialize the splash screen with callbacks for actions.
 initSplash(splashScreen, {
-  onNewStory: (settings) => {
-    createNewStory(settings);
-    showApp();
+  onNewStory: async (settings) => {
+    try {
+      // Create new story and await page generation before showing the app
+      await createNewStory(settings);
+      showApp();
+    } catch (error) {
+      console.error("Error creating new story:", error);
+      alert("Error creating new story. Please try again.");
+    }
   },
   onLoadStory: () => {
     loadStory();
@@ -80,9 +86,15 @@ backToSplashBtn.addEventListener("click", () => {
     
     // Reinitialize the splash screen
     initSplash(splashScreen, {
-      onNewStory: (settings) => {
-        createNewStory(settings);
-        showApp();
+      onNewStory: async (settings) => {
+        try {
+          // Create new story and await page generation before showing the app
+          await createNewStory(settings);
+          showApp();
+        } catch (error) {
+          console.error("Error creating new story:", error);
+          alert("Error creating new story. Please try again.");
+        }
       },
       onLoadStory: () => {
         loadStory();
