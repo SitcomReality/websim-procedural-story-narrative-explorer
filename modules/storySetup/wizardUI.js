@@ -3,18 +3,12 @@
  * Handles the core UI and navigation of the wizard.
  */
 import { steps } from './wizardConfig.js'; // Import step configuration
-import { createBasicsStep } from './stepsContent.js';
-import { createIntroductionStep } from './stepsContent.js';
-import { createCharactersStep } from './stepsContent.js';
-import { createLocationsStep } from './stepsContent.js';
-import { createHistoryStep } from './stepsContent.js';
-import { createFinaleStep } from './stepsContent.js';
-import { createReviewStep } from './stepsContent.js';
 import { storyData } from './wizardData.js';
 import { showLoadingState } from './uiHelpers.js';
 import { showErrorState } from './uiHelpers.js';
 
 import { finalizeStoryCreation } from './wizardFinalization.js';
+import { loadTemplateStory } from './wizardData.js';
 
 import { CONFIG } from "../../config.js";
 // Maintain current step outside init function
@@ -114,26 +108,30 @@ export function initStorySetupWizard(container, onComplete, onCancel, templateSt
         `;
         }
     
-    const stepContentFunctions = {
-        createBasicsStep,
-        createIntroductionStep,
-        createCharactersStep,
-        createLocationsStep,
-        createHistoryStep,
-        createFinaleStep,
-        createReviewStep,
-    };
+    import('./stepsContent.js').then(module => {
+      const stepContentFunctions = {
+        createBasicsStep: module.createBasicsStep,
+        createIntroductionStep: module.createIntroductionStep,
+        createCharactersStep: module.createCharactersStep,
+        createLocationsStep: module.createLocationsStep,
+        createHistoryStep: module.createHistoryStep,
+        createFinaleStep: module.createFinaleStep,
+        createReviewStep: module.createReviewStep,
+      };
 
-    // Render the step content
-    wizardContent.innerHTML = '';
-    const stepFunctionName = steps[currentStep].content;
-    const stepFunction = stepContentFunctions[stepFunctionName];
-    
-    if (stepFunction) {
+      // Render the step content
+      wizardContent.innerHTML = '';
+      const stepFunctionName = steps[currentStep].content;
+      const stepFunction = stepContentFunctions[stepFunctionName];
+      
+      if (stepFunction) {
         stepFunction(wizardContent, storyData);
-    } else {
+      } else {
         console.error(`Step content function '${stepFunctionName}' not found.`);
-    }
+      }
+    }).catch(error => {
+        console.error("Error importing stepsContent.js:", error)
+    });
 
         // Make steps clickable
         setupStepNavigation();
@@ -159,8 +157,7 @@ export function initStorySetupWizard(container, onComplete, onCancel, templateSt
         navigateToStep(currentStep + 1);
     } else {
         // Complete the wizard and create the story
-        finalizeStoryCreation(container, onComplete, storyData);
-    }
+      finalizeStoryCreation(container, onComplete, storyData);    }
     });
 
   // Start at first step
