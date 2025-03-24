@@ -438,12 +438,14 @@ export const storyCoreInstance = new StoryCore();
 
 // Add these utility function to the global scope
 window.setupElementEventHighlighting = function() {
-  document.querySelectorAll('#elements-list li[data-page-index]').forEach(eventItem => {
+  document.querySelectorAll('#elements-list li[data-event-name]').forEach(eventItem => {
     eventItem.addEventListener('mouseenter', () => {
       const pageIndex = eventItem.dataset.pageIndex;
-      document.querySelectorAll(`.timeline-page[data-page-index="${pageIndex}"]`).forEach(page => {
-        page.classList.add('page-highlighted');
-      });
+      if (pageIndex !== undefined) {
+        document.querySelectorAll(`.timeline-page[data-page-index="${pageIndex}"]`).forEach(page => {
+          page.classList.add('page-highlighted');
+        });
+      }
     });
     
     eventItem.addEventListener('mouseleave', () => {
@@ -455,16 +457,10 @@ window.setupElementEventHighlighting = function() {
 };
 
 window.setupTimelinePageHighlighting = function() {
-  document.querySelectorAll('.timeline-page[data-page-index]').forEach(page => {
+  document.querySelectorAll('.timeline-page[data-event-names]').forEach(page => {
     page.addEventListener('mouseenter', () => {
-      const pageIndex = page.dataset.pageIndex;
-      document.querySelectorAll(`#elements-list li[data-page-index="${pageIndex}"]`).forEach(eventItem => {
-        eventItem.classList.add('event-highlighted');
-      });
-      
-      // Also highlight any event references in the page details
-      page.querySelectorAll('.page-event-reference').forEach(ref => {
-        const eventName = ref.dataset.eventName;
+      const eventNames = page.dataset.eventNames.split(',');
+      eventNames.forEach(eventName => {
         document.querySelectorAll(`#elements-list li[data-event-name="${eventName}"]`).forEach(eventItem => {
           eventItem.classList.add('event-highlighted');
         });

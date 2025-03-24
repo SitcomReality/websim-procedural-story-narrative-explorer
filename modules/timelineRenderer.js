@@ -126,6 +126,11 @@ function renderPastEvents(pastEvents, container) {
         </div>
       `;
       
+      // Store the event names as a data attribute for hover highlighting
+      if (hasEvents) {
+        pageEl.dataset.eventNames = page.events.map(e => e.name).join(',');
+      }
+      
       container.appendChild(pageEl);
     });
   } else {
@@ -169,6 +174,11 @@ function renderPresentEvent(presentEvent, container) {
           </div>` : ''}
       </div>
     `;
+    
+    // Store the event names as a data attribute for hover highlighting
+    if (hasEvents) {
+      presentEl.dataset.eventNames = presentEvent.events.map(e => e.name).join(',');
+    }
     
     container.appendChild(presentEl);
   } else {
@@ -440,22 +450,33 @@ function setupTimelineResize(container) {
 
 // New function: Setup event-page highlighting connections
 function setupTimelineHighlightConnections(container) {
-  // Add event listeners after timeline is rendered
-  document.addEventListener('DOMContentLoaded', () => {
-    // Setup hover events on story element events
-    setupElementEventHighlighting();
-    
-    // Setup hover events on timeline pages
-    setupTimelinePageHighlighting();
-  });
-}
-
-// Helper function to setup element event highlighting
-function setupElementEventHighlighting() {
-  // This function is not defined in the provided plan, so it remains empty.
+  // Wait for DOM to be fully loaded
+  setTimeout(() => {
+    // Setup hover events for timeline pages
+    setupTimelinePageHighlighting(container);
+  }, 500);
 }
 
 // Helper function to setup timeline page highlighting
-function setupTimelinePageHighlighting() {
-  // This function is not defined in the provided plan, so it remains empty.
+function setupTimelinePageHighlighting(container) {
+  // Find all timeline pages with associated events
+  container.querySelectorAll('.timeline-page[data-event-names]').forEach(page => {
+    page.addEventListener('mouseenter', () => {
+      const eventNames = page.dataset.eventNames.split(',');
+      
+      // Highlight each event in the sidebar
+      eventNames.forEach(eventName => {
+        document.querySelectorAll(`#elements-list li[data-event-name="${eventName}"]`).forEach(eventItem => {
+          eventItem.classList.add('event-highlighted');
+        });
+      });
+    });
+    
+    page.addEventListener('mouseleave', () => {
+      // Remove highlight from all events
+      document.querySelectorAll('#elements-list li.event-highlighted').forEach(eventItem => {
+        eventItem.classList.remove('event-highlighted');
+      });
+    });
+  });
 }
