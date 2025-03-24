@@ -135,10 +135,25 @@
 }
 
 .timeline-page {
-  font-weight: bold;
-  color: var(--color-primary);
-  font-size: 0.8rem;
-  opacity: 0.9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  margin: 0 6px;
+  max-width: 140px;
+  min-width: 90px;
+  align-self: flex-start;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.timeline-page:hover {
+  transform: translateY(-2px);
+}
+
+.timeline-page:hover .timeline-content {
+  background-color: var(--color-bg-secondary);
+  box-shadow: 0 3px 8px var(--color-shadow);
 }
 
 .past-event {
@@ -186,6 +201,44 @@
 .empty-event .timeline-point {
   background-color: var(--color-border);
   border: 2px solid var(--color-bg);
+}
+
+.past-page {
+  opacity: 0.8;
+}
+
+.past-page .timeline-content {
+  border-left: 3px solid var(--color-primary);
+}
+
+.present-page .timeline-content {
+  border-left: 3px solid var(--color-accent);
+  font-weight: 500;
+}
+
+.future-page {
+  opacity: 0.7;
+}
+
+.future-page .timeline-content {
+  border-left: 3px solid var(--color-primary);
+  background-color: rgba(var(--color-primary-rgb), 0.1);
+}
+
+.future-page .timeline-point {
+  background-color: var(--color-bg-secondary);
+  border: 2px solid var(--color-primary);
+}
+
+.empty-page {
+  opacity: 0.6;
+}
+
+.empty-page .timeline-content {
+  border-left: 3px solid var(--color-border);
+  background-color: var(--color-bg-secondary);
+  font-style: italic;
+  color: var(--color-text-secondary);
 }
 
 .timeline-resize-handle {
@@ -243,6 +296,31 @@
 }
 
 .finale-event.fixed-finale {
+  position: absolute;
+  right: 0;
+  top: 40px;
+  z-index: 10;
+  margin-left: 0;
+  background-color: var(--color-bg-secondary);
+  border-left: 2px solid var(--color-border);
+  box-shadow: -5px 0 10px var(--color-shadow);
+  padding-left: 10px;
+  padding-right: 10px;
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+}
+
+.finale-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  max-width: 150px;
+  min-width: 120px;
+  align-self: flex-start;
+}
+
+.finale-page.fixed-finale {
   position: absolute;
   right: 0;
   top: 40px;

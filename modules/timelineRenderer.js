@@ -99,7 +99,7 @@ function renderPastEvents(pastEvents, container) {
   if (Array.isArray(pastEvents) && pastEvents.length > 0) {
     pastEvents.forEach(page => {
       const pageEl = document.createElement('div');
-      pageEl.className = 'timeline-event past-event';
+      pageEl.className = 'timeline-page past-page';
       pageEl.innerHTML = `
         <div class="timeline-content">
           <span class="timeline-page">Page ${(page.pageIndex !== undefined) ? page.pageIndex + 1 : '?'}</span>
@@ -116,7 +116,7 @@ function renderPastEvents(pastEvents, container) {
   } else {
     // Display message when no past pages exist
     const emptyPast = document.createElement('div');
-    emptyPast.className = 'timeline-event empty-event';
+    emptyPast.className = 'timeline-page empty-page';
     emptyPast.innerHTML = `
       <div class="timeline-content">
         <p>No past pages</p>
@@ -130,7 +130,7 @@ function renderPastEvents(pastEvents, container) {
 function renderPresentEvent(presentEvent, container) {
   if (presentEvent && Object.keys(presentEvent).length > 0) {
     const presentEl = document.createElement('div');
-    presentEl.className = 'timeline-event present-event';
+    presentEl.className = 'timeline-page present-page';
     presentEl.innerHTML = `
       <div class="timeline-content">
         <span class="timeline-page">Current Page</span>
@@ -147,7 +147,7 @@ function renderPresentEvent(presentEvent, container) {
   } else {
     // Display placeholder for empty present
     const emptyPresent = document.createElement('div');
-    emptyPresent.className = 'timeline-event present-event';
+    emptyPresent.className = 'timeline-page present-page';
     emptyPresent.innerHTML = `
       <div class="timeline-content">
         <span class="timeline-page">Current Page</span>
@@ -163,7 +163,7 @@ function renderFutureEvents(futureEvents, container) {
   if (Array.isArray(futureEvents) && futureEvents.length > 0) {
     futureEvents.forEach((page, index) => {
       const pageEl = document.createElement('div');
-      pageEl.className = 'timeline-event future-event';
+      pageEl.className = 'timeline-page future-page';
       pageEl.innerHTML = `
         <div class="timeline-content">
           <span class="timeline-page">Page ${page.pagesAway !== 1 ? `+${page.pagesAway}` : 'Next'}</span>
@@ -181,7 +181,7 @@ function renderFutureEvents(futureEvents, container) {
   } else {
     // Display message when future predictions failed or don't exist
     const emptyFuture = document.createElement('div');
-    emptyFuture.className = 'timeline-event empty-event';
+    emptyFuture.className = 'timeline-page empty-page';
     emptyFuture.innerHTML = `
       <div class="timeline-content">
         <p>Future pages loading...</p>
@@ -194,7 +194,7 @@ function renderFutureEvents(futureEvents, container) {
 // Render finale event
 function renderFinaleEvent(finaleEvent, finaleContainer) {
   const finaleEl = document.createElement('div');
-  finaleEl.className = `timeline-event finale-event ${finaleEvent.achievable ? 'achievable' : 'unachievable'}`;
+  finaleEl.className = `timeline-page finale-page ${finaleEvent.achievable ? 'achievable' : 'unachievable'}`;
   finaleEl.innerHTML = `
     <div class="timeline-content finale-content">
       <span class="timeline-page">Finale</span>
@@ -234,84 +234,84 @@ function setupTimelineClickHandlers(container, timelineData) {
       e.stopPropagation();
       
       // Get the event data
-      const eventEl = content.closest('.timeline-event');
-      const eventType = eventEl.classList.contains('past-event') ? 'past' : 
-                      eventEl.classList.contains('present-event') ? 'present' : 
-                      eventEl.classList.contains('future-event') ? 'future' : 'finale';
+      const pageEl = content.closest('.timeline-page');
+      const pageType = pageEl.classList.contains('past-page') ? 'past' : 
+                      pageEl.classList.contains('present-page') ? 'present' : 
+                      pageEl.classList.contains('future-page') ? 'future' : 'finale';
       
       // Determine which timeline item was clicked
-      let eventData;
-      if (eventType === 'past') {
-        const index = Array.from(pastContainer.children).indexOf(eventEl);
+      let pageData;
+      if (pageType === 'past') {
+        const index = Array.from(pastContainer.children).indexOf(pageEl);
         // Make sure we have a valid index and that pastEvents exists
         if (index >= 0 && timelineData.past && timelineData.past[index]) {
-          eventData = timelineData.past[index];
+          pageData = timelineData.past[index];
         } else {
           // Fallback for missing event data
-          eventData = {summary: "Past event details unavailable", pageIndex: 0};
+          pageData = {summary: "Past page details unavailable", pageIndex: 0};
         }
-      } else if (eventType === 'present') {
-        eventData = timelineData.present || {summary: "Current point in story"};
-      } else if (eventType === 'future') {
-        const index = Array.from(futureContainer.children).indexOf(eventEl);
+      } else if (pageType === 'present') {
+        pageData = timelineData.present || {summary: "Current point in story"};
+      } else if (pageType === 'future') {
+        const index = Array.from(futureContainer.children).indexOf(pageEl);
         if (index >= 0 && timelineData.future && timelineData.future[index]) {
-          eventData = timelineData.future[index];
+          pageData = timelineData.future[index];
         } else {
-          eventData = {event: "Future event details unavailable", pagesAway: 1};
+          pageData = {event: "Future page details unavailable", pagesAway: 1};
         }
       } else {
-        eventData = timelineData.finale;
+        pageData = timelineData.finale;
       }
       
       // Show details in a tooltip panel
-      if (eventType === 'finale') {
-        showFinaleEventDetails(eventData, e);
+      if (pageType === 'finale') {
+        showFinaleEventDetails(pageData, e);
       } else {
-        showTimelineEventDetails(eventData, eventType, e);
+        showTimelineEventDetails(pageData, pageType, e);
       }
     });
   });
 }
 
 // Show timeline event details
-function showTimelineEventDetails(event, eventType, clickEvent) {
+function showTimelineEventDetails(page, pageType, clickEvent) {
   // Create info panel content
   let title;
-  if (eventType === 'past') {
-    title = `Story Page ${event.pageIndex !== undefined ? event.pageIndex + 1 : 'Past'}`;
-  } else if (eventType === 'present') {
+  if (pageType === 'past') {
+    title = `Story Page ${page.pageIndex !== undefined ? page.pageIndex + 1 : 'Past'}`;
+  } else if (pageType === 'present') {
     title = 'Current Story Page';
   } else {
-    title = `Future Page (${event.pagesAway} page${event.pagesAway !== 1 ? 's' : ''} ahead)`;
+    title = `Future Page (${page.pagesAway} page${page.pagesAway !== 1 ? 's' : ''} ahead)`;
   }
   
   // Build content based on event type
   let content = '';
   
-  if (eventType === 'past' || eventType === 'present') {
-    content += `<p>${event.summary || "No summary available."}</p>`;
+  if (pageType === 'past' || pageType === 'present') {
+    content += `<p>${page.summary || "No summary available."}</p>`;
     
-    if (event.events && event.events.length) {
+    if (page.events && page.events.length) {
       content += `<h5>Events on this page:</h5>`;
-      event.events.forEach(e => {
+      page.events.forEach(e => {
         content += `<p><span class="highlight-event">${e.name}</span>: ${e.description || "No description"}</p>`;
       });
     }
   } else {
     // Future page
-    content += `<p><strong>Page content:</strong> ${event.event}</p>`;
+    content += `<p><strong>Page content:</strong> ${page.event}</p>`;
     
-    if (event.characters && event.characters.length) {
+    if (page.characters && page.characters.length) {
       content += `<h5>Characters Present:</h5>`;
-      content += `<p>${event.characters.map(c => `<span class="highlight-character">${c}</span>`).join(', ')}</p>`;
+      content += `<p>${page.characters.map(c => `<span class="highlight-character">${c}</span>`).join(', ')}</p>`;
     }
     
-    if (event.location) {
-      content += `<p><strong>Location:</strong> <span class="highlight-location">${event.location}</span></p>`;
+    if (page.location) {
+      content += `<p><strong>Location:</strong> <span class="highlight-location">${page.location}</span></p>`;
     }
     
-    if (event.importance) {
-      content += `<p><strong>Significance:</strong> ${event.importance}/10</p>`;
+    if (page.importance) {
+      content += `<p><strong>Significance:</strong> ${page.importance}/10</p>`;
     }
   }
   
