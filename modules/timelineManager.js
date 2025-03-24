@@ -1,6 +1,7 @@
 import { storyCoreInstance } from "./storyCore.js";
 import { CONFIG } from "../config.js";
 import { renderTimeline } from "./timelineRenderer.js";
+import { removeDuplicateTimelinePages, areTimelinePagesEqual } from "./timelineHelpers.js";
 
 export class TimelineManager {
   constructor() {
@@ -131,10 +132,18 @@ export class TimelineManager {
   
   // Update timeline after advancing the story
   async updateTimelineAfterPageTurn() {
-    // Move "present" to past
-    if (this.timeline.present) {
+    // Check if the current 'present' is already in the past
+    const isDuplicate = this.timeline.past.some(pastPage => 
+      areTimelinePagesEqual(pastPage, this.timeline.present)
+    );
+    
+    // Only add present to past if it's not a duplicate
+    if (this.timeline.present && !isDuplicate) {
       this.timeline.past.push(this.timeline.present);
     }
+    
+    // Also clean up any other duplicates that might have accumulated
+    this.timeline.past = removeDuplicateTimelinePages(this.timeline.past);
     
     // Get the current page
     const currentPageIndex = storyCoreInstance.pages.length - 1;
