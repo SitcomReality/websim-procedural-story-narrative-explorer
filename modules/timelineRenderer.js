@@ -243,12 +243,22 @@ function setupTimelineClickHandlers(container, timelineData) {
       let eventData;
       if (eventType === 'past') {
         const index = Array.from(pastContainer.children).indexOf(eventEl);
-        eventData = timelineData.past[index];
+        // Make sure we have a valid index and that pastEvents exists
+        if (index >= 0 && timelineData.past && timelineData.past[index]) {
+          eventData = timelineData.past[index];
+        } else {
+          // Fallback for missing event data
+          eventData = {summary: "Past event details unavailable", pageIndex: 0};
+        }
       } else if (eventType === 'present') {
-        eventData = timelineData.present;
+        eventData = timelineData.present || {summary: "Current point in story"};
       } else if (eventType === 'future') {
         const index = Array.from(futureContainer.children).indexOf(eventEl);
-        eventData = timelineData.future[index];
+        if (index >= 0 && timelineData.future && timelineData.future[index]) {
+          eventData = timelineData.future[index];
+        } else {
+          eventData = {event: "Future event details unavailable", pagesAway: 1};
+        }
       } else {
         eventData = timelineData.finale;
       }
