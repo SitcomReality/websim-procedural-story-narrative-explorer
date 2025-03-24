@@ -102,7 +102,7 @@ function renderPastEvents(pastEvents, container) {
       pageEl.className = 'timeline-event past-event';
       pageEl.innerHTML = `
         <div class="timeline-content">
-          <span class="timeline-page">Page ${page.pageIndex + 1}</span>
+          <span class="timeline-page">Page ${(page.pageIndex !== undefined) ? page.pageIndex + 1 : '?'}</span>
           <p>${page.summary}</p>
           <div class="timeline-details">
             ${page.events && page.events.length ? 
